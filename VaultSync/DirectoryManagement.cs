@@ -32,25 +32,22 @@ namespace VaultSync
     {
         private string password;
         private readonly string vaultLocation;
-        private readonly string DBName;
-        private readonly string tempDBName;
+        private readonly string dbName;
         private readonly string root;
-        private readonly string VALIDATION_PARAM = "validation_start";
-        private DataConnector db;
+        private const string ValidationParam = "validation_start";
         private RijndaelManaged encryptionKey;
         private IgnorePatternMatcher ignoreMatcher;
-        private Task validationTask;
 
         enum ApplyState { Ask, YesAll, Yes, No, NoAll, Cancel };
         private ApplyState applyState;
         private string validationStartPoint;
         private bool fastForwardValidation;
-        private readonly long HEADROOM = 1024 * 1024 * 5; // Keep at least 5MB free on the device
+        private const long Headroom = 1024 * 1024 * 5; // Keep at least 5MB free on the device
 
-        public string TempDBName { get => tempDBName;  }
-        public DataConnector DB { get => db; }
+        public string TempDbName { get; }
+        public DataConnector Db { get; private set; }
 
-        private Int64 Counter { get; set; }
+        internal long Counter { get; set; }
 
         public Action<string> Progress { get; set; }
         public string ExtractFolder { get; set; }
@@ -60,9 +57,9 @@ namespace VaultSync
             Abort = false;
             this.password = password;
             this.vaultLocation = vaultLocation;
-            DBName = Path.Combine(vaultLocation, "index.dat");
-            tempDBName = Path.GetTempFileName();
-            root = Path.GetPathRoot(DBName);
+            dbName = Path.Combine(vaultLocation, "index.dat");
+            TempDbName = Path.GetTempFileName();
+            root = Path.GetPathRoot(dbName);
         }
 
         public bool Create()
@@ -75,11 +72,38 @@ namespace VaultSync
                 return false;
             }
 
-            db = new DataConnector(tempDBName);
-            db.CreateDBIfNecessary();
-            db.UpdateSchema(); // handle schema changes
-            db.DataChanged = true; // force database save on close even if no changes are made, otherwise the vault directory is incomplete
+            Db = new DataConnector(TempDbName);
+            Db.CreateDBIfNecessary();
+            Db.UpdateSchema(); // handle schema changes
+            AddDefaultIgnorePatterns();
+            Db.DataChanged = true; // force database save on close even if no changes are made, otherwise the vault directory is incomplete
             return true;
+        }
+
+        private void AddDefaultIgnorePatterns()
+        {
+            // Add default ignore patterns for common Windows system folders and files
+            var defaultPatterns = new[]
+            {
+                "AppData",
+                "NTUSER*",
+                "ntuser.dat*"
+            };
+
+            foreach (var pattern in defaultPatterns)
+            {
+                try
+                {
+                    var result = Db.InsertIgnoreItem(pattern);
+                    if (result)
+                    {
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.WriteLine("Failed to add ignore pattern " + pattern + ": " + e.Message);
+                }
+            }
         }
 
         public bool Open()
@@ -91,48 +115,44 @@ namespace VaultSync
                 return false;
             }
 
-            FileEncryption.FileDecrypt(DBName, tempDBName, encryptionKey);
-            db = new DataConnector(tempDBName);
-            if (!db.IsValid())
+            FileEncryption.FileDecrypt(dbName, TempDbName, encryptionKey);
+            Db = new DataConnector(TempDbName);
+            if (!Db.IsValid())
             {
-                db.Close();
-                db = null;
-                DeleteTempDB();
+                Db.Close();
+                Db = null;
+                DeleteTempDb();
                 return false;
             }
-            db.UpdateSchema(); // handle future schema changes
-            validationTask = Task.Run(() => ValidateIndex());
+            Db.UpdateSchema(); // handle future schema changes
+            AddDefaultIgnorePatterns();
             return true;
         }
 
-        private void DeleteTempDB()
+        private void DeleteTempDb()
         {
-            if (File.Exists(tempDBName))
+            if (File.Exists(TempDbName))
             {
-                File.Delete(tempDBName);
+                File.Delete(TempDbName);
             }
         }
 
         public void Close()
         {
-            if (db == null) return;
+            if (Db == null) return;
 
             Abort = true;
-            if (validationTask != null)
-            {
-                validationTask.Wait();
-            }
 
             try
             {
-                db.Vacuum();
-                db.Close(); // Force the database engine to release the file so it can be moved
+                Db.Vacuum();
+                Db.Close(); // Force the database engine to release the file so it can be moved
 
-                if (db.DataChanged)
+                if (Db.DataChanged)
                 {
                     SaveNewDatabase();
                 }
-                DeleteTempDB();
+                DeleteTempDb();
             }
             catch (Exception e)
             {
@@ -144,15 +164,15 @@ namespace VaultSync
         {
             // Exchange the encrypted database for the new one, keeping the most recent as a backup
 
-            string newDB = DBName + "1";
-            if (File.Exists(newDB))
+            var newDb = dbName + "1";
+            if (File.Exists(newDb))
             {
-                File.Delete(newDB); // file should not exist but it will if the last save had an exception
+                File.Delete(newDb); // file should not exist but it will if the last save had an exception
             }
 
             try
             {
-                FileEncryption.FileEncrypt(tempDBName, newDB, encryptionKey);
+                FileEncryption.FileEncrypt(TempDbName, newDb, encryptionKey);
             }
             catch (Exception)
             {
@@ -160,43 +180,44 @@ namespace VaultSync
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
                 Thread.Sleep(200);
-                FileEncryption.FileEncrypt(tempDBName, newDB, encryptionKey);
+                FileEncryption.FileEncrypt(TempDbName, newDb, encryptionKey);
             }
 
             // Rename the current database as the backup, removing any previous version
-            if (File.Exists(DBName))
+            if (File.Exists(dbName))
             {
-                string backupName = Path.ChangeExtension(DBName, "bak");
-                File.Delete(backupName);
-                File.Move(DBName, backupName);
+                var backupName = Path.ChangeExtension(dbName, "bak");
+                if (backupName != null)
+                {
+                    File.Delete(backupName);
+                    File.Move(dbName, backupName);
+                }
             }
-
             // Replace the newly vacated database name with the new one and remove the temporary
-            File.Move(newDB, DBName);
-            File.Delete(tempDBName);
+            File.Move(newDb, dbName);
+            File.Delete(TempDbName);
         }
 
-        private long GetDBFileSize()
+        private long GetDbFileSize()
         {
-            FileInfo fi = new FileInfo(tempDBName);
+            var fi = new FileInfo(TempDbName);
             return fi.Length;
         }
 
         private bool IsInsufficientSpace(long fileSize)
         {
-            foreach (DriveInfo drive in DriveInfo.GetDrives())
+            foreach (var drive in DriveInfo.GetDrives())
             {
-                if (drive.IsReady && drive.Name.Equals(root))
+                if (!drive.IsReady || !drive.Name.Equals(root)) continue;
+                
+                // Note: The old index is already on the disk and is kept for safety, so only need to account for the size of new index
+                if ((drive.AvailableFreeSpace - GetDbFileSize() - fileSize) < Headroom)
                 {
-                    // Note: The old index is already on the disk and is kept for safety, so only need to account for the size of new index
-                    if ((drive.AvailableFreeSpace - GetDBFileSize() - fileSize) < HEADROOM)
-                    {
-                        MessageBox.Show(Strings.OutOfSpace);
-                        Abort = true;
-                        return true;
-                    }
-                    break;
+                    MessageBox.Show(Strings.OutOfSpace);
+                    Abort = true;
+                    return true;
                 }
+                break;
             }
             return false;
         }
@@ -207,9 +228,14 @@ namespace VaultSync
         {
             SetupIgnoreMatcher();
             LoadSyncNames(SyncAction, SyncFile);
+            if (encryptCount > 0)
+            {
+                encryptDone.WaitOne();
+            }
+            ValidateEncryption();
         }
 
-        public Int64 CountSyncFiles()
+        public long CountSyncFiles()
         {
             SetupIgnoreMatcher();
             Counter = 0;
@@ -237,35 +263,45 @@ namespace VaultSync
             }
         }
 
-        private void SyncDirectory(string root, Action<string> job)
+        private void SyncDirectory(string dirRoot, Action<string> job)
         {
-            EnumerateDirectory(false, root, job);
+            EnumerateDirectory(false, dirRoot, job);
         }
 
-        private void EnumerateDirectory(bool silent, string root, Action<string> job)
+        private void EnumerateDirectory(bool silent, string dirRoot, Action<string> job)
         {
             try
             {
-                FileInfo fi = new FileInfo(root);
-                FileAttributes fa = fi.Attributes;
-                if ((fa & (FileAttributes.System | FileAttributes.ReparsePoint)) != 0 
-                    || (ignoreMatcher != null && ignoreMatcher.IgnoreFile(root)))
+                var fi = new FileInfo(dirRoot);
+                var fa = fi.Attributes;
+                if ((fa & (FileAttributes.System | FileAttributes.ReparsePoint | FileAttributes.Hidden)) != 0
+                    || (ignoreMatcher != null && ignoreMatcher.IgnoreFile(dirRoot)))
                 {
                     return; // Skip this directory
                 }
 
-                EnumerateFiles(silent, root, job);
-                foreach (string dir in Directory.EnumerateDirectories(root))
+                EnumerateFiles(silent, dirRoot, job);
+                foreach (var dir in Directory.EnumerateDirectories(dirRoot))
                 {
                     if (Abort) return;
+
+                    // Skip hidden, system, and reparse point directories
+                    var di = new DirectoryInfo(dir);
+                    if ((di.Attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint)) != 0)
+                        continue;
+
+                    // Skip directories matching ignore patterns
+                    if (ignoreMatcher != null && ignoreMatcher.IgnoreFile(dir))
+                        continue;
+
                     EnumerateDirectory(silent, dir, job);
                 }
             }
             catch (Exception e)
             {
-                FileInfo fi = new FileInfo(root);
-                FileAttributes fa = fi.Attributes;
-                MessageBoxForm.Show(string.Format(Strings.EnumerateDirectoryFailed, root, e.Message, fa.ToString()));
+                var fi = new FileInfo(dirRoot);
+                var fa = fi.Attributes;
+                MessageBoxForm.Show(string.Format(Strings.EnumerateDirectoryFailed, dirRoot, e.Message, fa.ToString()));
             }
         }
 
@@ -273,10 +309,17 @@ namespace VaultSync
         {
             try
             {
-                foreach (string path in Directory.EnumerateFiles(dir))
+                foreach (var path in Directory.EnumerateFiles(dir))
                 {
                     if (Abort) return;
                     if (ignoreMatcher != null &&  ignoreMatcher.IgnoreFile(path)) continue;
+
+                    // Skip NTUSER files (Windows user profile files) - case insensitive
+                    var fileName = Path.GetFileName(path);
+                    if (fileName.StartsWith("NTUSER", StringComparison.OrdinalIgnoreCase)) continue;
+
+                    // Skip 'nul' files (artifact of Claude Code on Windows)
+                    if (fileName.Equals("nul", StringComparison.OrdinalIgnoreCase)) continue;
 
                     if (!silent)
                     {
@@ -287,14 +330,16 @@ namespace VaultSync
             }
             catch (Exception e)
             {
-                FileInfo fi = new FileInfo(dir);
-                FileAttributes fa = fi.Attributes;
+                var fi = new FileInfo(dir);
+                var fa = fi.Attributes;
                 MessageBoxForm.Show(string.Format(Strings.EnumerateDirectoryFailed, dir, e.Message, fa.ToString()));
             }
         }
 
         public void SyncFile(string path)
         {
+            if (Abort) return;
+
             FileInfo fi;
             try
             {
@@ -310,53 +355,112 @@ namespace VaultSync
                 return;
             }
 
-            FileDetail fd = db.GetFileDetails(path);
+            var fd = Db.GetFileDetails(path);
             if (fd == null)
             {
  
-                fd = new FileDetail(path, Guid.NewGuid().ToString(), fi.Length, fi.CreationTimeUtc.ToFileTimeUtc(), fi.LastWriteTimeUtc.ToFileTimeUtc(), db.FindOrCreatParent(path), System.Environment.MachineName);
+                fd = new FileDetail(path, Guid.NewGuid().ToString(), fi.Length, fi.CreationTimeUtc.ToFileTimeUtc(), fi.LastWriteTimeUtc.ToFileTimeUtc(), Db.FindOrCreatParent(path), Environment.MachineName);
                 try
                 {
-                    db.InsertFileDetail(fd);
+                    Db.InsertFileDetail(fd);
                     EncryptFile(path, fd.EncryptedName);
                 }
                 catch (Exception e)
                 {
-                    MessageBoxForm.Show(string.Format(Strings.SyncFailure, path, e.Message));
-                    DeleteFile(path, fd.EncryptedName, System.Environment.MachineName);
+                    var result = MessageBoxForm.Show(string.Format(Strings.SyncFailure, path, e.Message), MessageBoxButtons.OKCancel);
+                    if (result == DialogResult.Cancel)
+                        Abort = true;
+                    DeleteFile(path, fd.EncryptedName, Environment.MachineName);
                 }
             }
             else
             {
-                if (fd.Size != fi.Length || fd.ModDate != fi.LastWriteTimeUtc.ToFileTimeUtc())
+                if (fd.Size == fi.Length && fd.ModDate == fi.LastWriteTimeUtc.ToFileTimeUtc()) return;
+                
+                try
                 {
-                    try
-                    {
-                        fd.Size = fi.Length;
-                        fd.ModDate = fi.LastWriteTimeUtc.ToFileTimeUtc();
+                    fd.Size = fi.Length;
+                    fd.ModDate = fi.LastWriteTimeUtc.ToFileTimeUtc();
 
-                        db.UpdateFileDetail(fd);
-                        EncryptFile(path, fd.EncryptedName);
-                    }
-                    catch (Exception e)
-                    {
-                        MessageBoxForm.Show(string.Format(Strings.SyncFailure, path, e.Message));
-                    }
+                    Db.UpdateFileDetail(fd);
+                    EncryptFile(path, fd.EncryptedName);
+                }
+                catch (Exception e)
+                {
+                    var result = MessageBoxForm.Show(string.Format(Strings.SyncFailure, path, e.Message), MessageBoxButtons.OKCancel);
+                    if (result == DialogResult.Cancel)
+                        Abort = true;
                 }
             }
         }
         
+        private static readonly SemaphoreSlim EncryptSemaphore = new SemaphoreSlim(5);
+        private int encryptCount;
+        private readonly AutoResetEvent encryptDone = new AutoResetEvent(false);
+
+        private static readonly SemaphoreSlim DecryptSemaphore = new SemaphoreSlim(5);
+        private int decryptCount;
+        private readonly AutoResetEvent decryptDone = new AutoResetEvent(false);
+
         private void EncryptFile(string path, string encryptedName)
         {
-            string encPath = GenerateEncryptedFilePath(encryptedName);
-            FileEncryption.FileEncrypt(path, encPath, encryptionKey);
+            if (Abort) return;
+
+            EncryptSemaphore.Wait();
+            if (Abort) return;
+            var encPath = GenerateEncryptedFilePath(encryptedName);
+            var keyBytes = encryptionKey.Key;
+            var ivBytes = encryptionKey.IV;
+            Task.Run(() =>
+            {
+                try
+                {
+                    if (Abort) return;
+                    Interlocked.Increment(ref encryptCount);
+                    FileEncryption.FileEncrypt(path, encPath, keyBytes, ivBytes);
+                }
+                finally
+                {
+                    EncryptSemaphore.Release();
+                    if (Interlocked.Decrement(ref encryptCount) == 0)
+                    {
+                        encryptDone.Set();
+                    }
+                }
+            });
         }
 
-        //private void DecryptFile(string encryptedName, string path)
-        //{
-        //    string encPath = GenerateEncryptedFilePath(encryptedName);
-        //    FileEncryption.FileDecrypt(encPath, path, encryptionKey);
-        //}
+        private void DecryptFile(string encryptedName, string path)
+        {
+            var encPath = GenerateEncryptedFilePath(encryptedName);
+            var keyBytes = encryptionKey.Key;
+            var ivBytes = encryptionKey.IV;
+            if (Abort) return;
+            DecryptSemaphore.Wait();
+            if (Abort) return;
+            Interlocked.Increment(ref decryptCount);
+            Task.Run(() =>
+            {
+                try
+                {
+                    if (Abort) return;
+                    Interlocked.Increment(ref decryptCount);
+                    var aes = new RijndaelManaged();
+                    aes.Key = keyBytes;
+                    aes.IV = ivBytes;
+                    aes.Mode = CipherMode.CFB;
+                    FileEncryption.FileDecrypt(encPath, path, aes);
+                }
+                finally
+                {
+                    DecryptSemaphore.Release();
+                    if (Interlocked.Decrement(ref decryptCount) == 0)
+                    {
+                        decryptDone.Set();
+                    }
+                }
+            });
+        }
 
         private void DeleteFile(string path, string host, string encryptedName)
         {
@@ -365,7 +469,7 @@ namespace VaultSync
             // File delete         
             Progress?.Invoke(path);
             File.Delete(GenerateEncryptedFilePath(encryptedName));
-            db.DeleteFile(path, host);
+            Db.DeleteFile(path, host);
         }
 
         private void ValidationAction(string path)
@@ -386,7 +490,7 @@ namespace VaultSync
 
             fastForwardValidation = false;
 
-            if (!db.IndexExists(encryptedName))
+            if (!Db.IndexExists(encryptedName))
             {
                 File.Delete(path); // file is not indexed so delete it
             }
@@ -396,7 +500,7 @@ namespace VaultSync
 
         public void ValidateIndex()
         {
-            validationStartPoint = db.GetParameter(VALIDATION_PARAM);
+            validationStartPoint = Db.GetParameter(ValidationParam);
             if (validationStartPoint == null)
             {
                 validationStartPoint = "";
@@ -410,7 +514,107 @@ namespace VaultSync
                 // Clean finish of validation
                 validationStartPoint = "";
             }
-            db.UpdateParameter(VALIDATION_PARAM, validationStartPoint);
+            Db.UpdateParameter(ValidationParam, validationStartPoint);
+        }
+
+        // Validate that all files in the database have corresponding encrypted files
+        public void ValidateEncryption()
+        {
+            Db.ListAllItems(ValidateEncryptionAction);
+        }
+
+        private void ValidateEncryptionAction(FileDetail detail)
+        {
+            if (Abort) return;
+            if (detail.IsFolder) return;
+
+            string encPath = GenerateEncryptedFilePath(detail.EncryptedName);
+            if (!File.Exists(encPath))
+            {
+                // Missing encrypted file indicates a problem - report it
+                MessageBoxForm.Show(string.Format("Missing encrypted file for: {0}\r\nEncrypted path: {1}", detail.Path, encPath));
+                Abort = true;
+            }
+        }
+
+        // Count files for stage 1 cleanup (matching ignore patterns)
+        public Int64 CountCleanupStage1Files()
+        {
+            SetupIgnoreMatcher();
+            Counter = 0;
+            Db.ListAllItems(CleanupStage1CountAction);
+            return Counter;
+        }
+
+        // Execute stage 1 cleanup
+        public void DoCleanupStage1()
+        {
+            SetupIgnoreMatcher();
+            Db.ListAllItems(CleanupStage1Action);
+        }
+
+        // Count action for stage 1
+        private void CleanupStage1CountAction(FileDetail detail)
+        {
+            if (detail.IsFolder) return;
+            if (ignoreMatcher != null && ignoreMatcher.IgnoreFile(detail.Path))
+                Counter += 1;
+        }
+
+        // Delete action for stage 1
+        private void CleanupStage1Action(FileDetail detail)
+        {
+            if (Abort) return;
+            if (detail.IsFolder) return;
+            if (ignoreMatcher != null && ignoreMatcher.IgnoreFile(detail.Path))
+            {
+                Progress?.Invoke(detail.Path);
+                DeleteFile(detail.Path, detail.Host, detail.EncryptedName);
+                Counter += 1;
+            }
+        }
+
+        // Count files for stage 2 cleanup (orphaned encrypted files)
+        public Int64 CountCleanupStage2Files()
+        {
+            Counter = 0;
+            EnumerateDirectory(true, vaultLocation, CleanupStage2CountAction);
+            return Counter;
+        }
+
+        // Count action for stage 2
+        private void CleanupStage2CountAction(string path)
+        {
+            if (Abort) return;
+            if (Path.GetExtension(path).Length > 0) return;
+
+            string encryptedName = Path.GetFileName(path);
+            if (!Db.IndexExists(encryptedName))
+            {
+                Counter += 1;
+            }
+        }
+
+        // Execute stage 2 cleanup
+        public void DoCleanupStage2()
+        {
+            EnumerateDirectory(true, vaultLocation, CleanupStage2Action);
+            Db.DeleteChildlessFolders();
+        }
+
+        // Delete action for stage 2
+        private void CleanupStage2Action(string path)
+        {
+            if (Abort) return;
+            if (Path.GetExtension(path).Length > 0) return;
+
+            string encryptedName = Path.GetFileName(path);
+            if (!Db.IndexExists(encryptedName))
+            {
+                Progress?.Invoke(path);
+                File.Delete(path);
+                Counter += 1;
+            }
         }
 
         private string GenerateEncryptedFilePath(string encryptedName)
@@ -421,7 +625,7 @@ namespace VaultSync
                 Directory.CreateDirectory(encDir);
             }
 
-            string encPath = Path.Combine(encDir, encryptedName);
+            var encPath = Path.Combine(encDir, encryptedName);
             return encPath;
         }
 
@@ -432,27 +636,23 @@ namespace VaultSync
 
         private string GenerateExtractPath(FileDetail item)
         {
-            if (string.IsNullOrEmpty(ExtractFolder))
-            {
-                return item.Path;
-            }
-            return Path.Combine(ExtractFolder, RemoveRoot(item.Path));
+            return string.IsNullOrEmpty(ExtractFolder) ? item.Path : Path.Combine(ExtractFolder, RemoveRoot(item.Path));
         }
         
 
-        public void LoadSyncNames(System.Action<string, string, DataConnector.SyncType, Action<string>> action, Action<string> job)
+        public void LoadSyncNames(Action<string, string, DataConnector.SyncType, Action<string>> action, Action<string> job)
         {
-            db.ListSyncPoints(action, job);
+            Db.ListSyncPoints(action, job);
         }
 
         public bool InsertSyncPoint(string host, string path, DataConnector.SyncType type)
         {
-            return db.InsertSyncPoint(host, path, type);
+            return Db.InsertSyncPoint(host, path, type);
         }
 
         public void DeleteSyncPoint(string host, string path)
         {
-            db.DeleteSyncPoint(host, path);
+            Db.DeleteSyncPoint(host, path);
         }
 
         public void DeleteFile(FileDetail item)
@@ -462,7 +662,7 @@ namespace VaultSync
                 // Directory delete
                 if (Abort) return;
 
-                db.ListContents(DeleteFile, item.Parent, "");
+                Db.ListContents(DeleteFile, item.Parent, "");
             }
             else
             {
@@ -474,9 +674,13 @@ namespace VaultSync
         public void ExtractFiles(List<FileDetail> items)
         {
             applyState = ApplyState.Ask;
-            foreach (FileDetail item in items)
+            foreach (var item in items)
             {
                 ExtractFile(item);
+            }
+            if (decryptCount > 0)
+            {
+                decryptDone.WaitOne();
             }
         }
 
@@ -487,7 +691,7 @@ namespace VaultSync
             if (item.IsFolder)
             {
                 // Directory extract
-                db.ListContents(ExtractFile, item.Parent, "");
+                Db.ListContents(ExtractFile, item.Parent, "");
             }
             else
             {
@@ -500,74 +704,62 @@ namespace VaultSync
             if (!CheckExtractionOk(item)) return;
 
             // File extract
-            string extractFolder = GenerateExtractPath(item);
+            var extractFolder = GenerateExtractPath(item);
 
-            Directory.CreateDirectory(Path.GetDirectoryName(extractFolder));
+            Directory.CreateDirectory(Path.GetDirectoryName(extractFolder) ?? string.Empty);
 
             Progress?.Invoke(item.Path);
-            FileEncryption.FileDecrypt(GenerateEncryptedFilePath(item.EncryptedName), extractFolder, encryptionKey);
-
-            // Restore the file date/time
-            if (File.Exists(extractFolder))
-            {
-                DateTime createDate = DateTime.FromFileTime(item.CreateDate);
-                DateTime modDate = DateTime.FromFileTime(item.ModDate);
-                if (item.CreateDate != 0)
-                {
-                    File.SetCreationTimeUtc(extractFolder, createDate);
-                }
-                else
-                {
-                    File.SetCreationTimeUtc(extractFolder, modDate);
-                }
-                File.SetLastWriteTimeUtc(extractFolder, modDate);
-            }
+            DecryptFile(item.EncryptedName, extractFolder);
         }
 
         private bool CheckExtractionOk(FileDetail item)
         {
-            if (item.Host != System.Environment.MachineName)
+            if (item.Host == Environment.MachineName) return true;
+            
+            switch (applyState)
             {
-                switch (applyState)
-                {
-                    case ApplyState.Ask:
-                    case ApplyState.Yes:
-                    case ApplyState.No:
-                        SetApplySate(item);
-                        break;
+                case ApplyState.Ask:
+                case ApplyState.Yes:
+                case ApplyState.No:
+                    SetApplySate(item);
+                    break;
 
-                    default:
-                        break;
-                }
+                case ApplyState.YesAll:
+                case ApplyState.NoAll:
+                case ApplyState.Cancel:
+                default:
+                    break;
+            }
 
-                switch (applyState)
-                {
-                    case ApplyState.Cancel:
-                        Abort = true;
-                        return false;
+            switch (applyState)
+            {
+                case ApplyState.Cancel:
+                    Abort = true;
+                    return false;
 
-                    case ApplyState.No:
-                    case ApplyState.NoAll:
-                        Progress?.Invoke(item.Path);
-                        return false;
+                case ApplyState.No:
+                case ApplyState.NoAll:
+                    Progress?.Invoke(item.Path);
+                    return false;
 
-                    case ApplyState.Yes:
-                    case ApplyState.YesAll:
-                    case ApplyState.Ask:
-                        return true;
-                }
+                case ApplyState.Yes:
+                case ApplyState.YesAll:
+                case ApplyState.Ask:
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
             }
             return true;
         }
 
         private void SetApplySate(FileDetail item)
         {
-            CheckMachineForm check = new CheckMachineForm
+            var check = new CheckMachineForm
             {
                 Path = item.Path,
                 Host = item.Host
             };
-            DialogResult result = check.ShowDialog();
+            var result = check.ShowDialog();
 
             switch (result)
             {
@@ -597,15 +789,23 @@ namespace VaultSync
                     Abort = true;
                     applyState = ApplyState.Cancel;
                     break;
-           }
+                case DialogResult.None:
+                case DialogResult.OK:
+                case DialogResult.Abort:
+                case DialogResult.Retry:
+                case DialogResult.Ignore:
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
 
         }
 
-        public Int64 CountSelectedFiles
+        public long CountSelectedFiles
             (List<FileDetail> items)
         {
             Counter = 0;
-            foreach (FileDetail item in items)
+            foreach (var item in items)
             {
                 CountSelectedFile(item);
             }
@@ -617,7 +817,7 @@ namespace VaultSync
             if (item.IsFolder)
             {
                 // Directory count
-                db.ListContents(CountSelectedFile, item.Parent, "");
+                Db.ListContents(CountSelectedFile, item.Parent, "");
             }
             else
             {
@@ -627,48 +827,47 @@ namespace VaultSync
 
         public void DeleteFiles(List<FileDetail> items)
         {
-            foreach (FileDetail item in items)
+            foreach (var item in items)
             {
                 if (Abort) return;
                 DeleteFile(item);
             }
-            db.DeleteChildlessFolders();
+            Db.DeleteChildlessFolders();
         }
 
-        public void LoadContent(System.Action<FileDetail> action)
+        public void LoadContent(Action<FileDetail> action)
         {
-            db.ListContents(action, 0, "");
+            Db.ListContents(action, 0, "");
         }
 
-        public void LoadIgnore(System.Action<string> action)
+        public void LoadIgnore(Action<string> action)
         {
-            db.ListIgnoreItems(action);
+            Db.ListIgnoreItems(action);
         }
 
-        public void LoadContent(System.Action<FileDetail> action, Int64 parent, string currentText)
+        public void LoadContent(Action<FileDetail> action, Int64 parent, string currentText)
         {
-            db.ListContents(action, parent, currentText);
+            Db.ListContents(action, parent, currentText);
         }
 
         public bool InsertIgnoreItem(string pattern)
         {
             ResetIgnoreMatcher();
-            return db.InsertIgnoreItem(pattern);
+            return Db.InsertIgnoreItem(pattern);
         }
 
         public bool DeleteIgnorePattern(string pattern)
         {
             ResetIgnoreMatcher();
-            return db.DeleteIgnorePattern(pattern);
+            return Db.DeleteIgnorePattern(pattern);
         }
 
         private void SetupIgnoreMatcher()
         {
-            if (ignoreMatcher == null)
-            {
-                ignoreMatcher = new IgnorePatternMatcher();
-                ignoreMatcher.LoadIgnoreList(db);
-            }
+            if (ignoreMatcher != null) return;
+            
+            ignoreMatcher = new IgnorePatternMatcher();
+            ignoreMatcher.LoadIgnoreList(Db);
         }
 
         private void ResetIgnoreMatcher()
@@ -676,48 +875,37 @@ namespace VaultSync
             ignoreMatcher = null;
         }
 
-        public Int64 FindOrCreatParent(string path)
+        public long FindOrCreatParent(string path)
         {
-            return db.FindOrCreatParent(path);
+            return Db.FindOrCreatParent(path);
         }
 
         public string RemoveLastFolder(string path)
         {
-            int index = path.LastIndexOf(Path.DirectorySeparatorChar);
-            if (index < 0)
-            {
-                return "";
-            }
-            return path.Substring(0, index);
+            var index = path.LastIndexOf(Path.DirectorySeparatorChar);
+            return index < 0 ? "" : path.Substring(0, index);
         }
 
-        private string RemoveRoot(string path)
+        private static string RemoveRoot(string path)
         {
-            string root = Directory.GetDirectoryRoot(path);
-            if (string.IsNullOrEmpty(root))
-            {
-                return path;
-            }
-
-            return path.Substring(root.Length);
+            var root = Directory.GetDirectoryRoot(path);
+            return string.IsNullOrEmpty(root) ? path : path.Substring(root.Length);
         }
 
         public void ChangePassword(string newPwd)
         {
-            RijndaelManaged aes = FileEncryption.ChangePassword(GenerateControlPath(), password, newPwd);
+            var aes = FileEncryption.ChangePassword(GenerateControlPath(), password, newPwd);
 
-            if (aes != null)
-            {
-                password = newPwd;
-                encryptionKey = aes;
-            }
+            if (aes == null) return;
+            password = newPwd;
+            encryptionKey = aes;
         }
 
         public void ShowFile(FileDetail item)
         {
             // Create a temp file but keep the extension from the original file
-            string tempFile = Path.GetTempFileName();
-            string typedFile = Path.ChangeExtension(tempFile, Path.GetExtension(item.Path));
+            var tempFile = Path.GetTempFileName();
+            var typedFile = Path.ChangeExtension(tempFile, Path.GetExtension(item.Path));
             File.Move(tempFile, typedFile);
 
             FileEncryption.FileDecrypt(GenerateEncryptedFilePath(item.EncryptedName), typedFile, encryptionKey);
@@ -729,7 +917,7 @@ namespace VaultSync
         {
             try
             {
-                Process p = Process.Start(typedFile);
+                var p = Process.Start(typedFile);
                 if (p != null)
                 {
                     // Windows started a new process to view the file.
@@ -767,14 +955,14 @@ namespace VaultSync
 
         internal void MoveHost(string oldHost, string newHost)
         {
-            DB.MoveHost(oldHost, newHost);
+            Db.MoveHost(oldHost, newHost);
         }
 
         public void GetThumbnail(FileDetail item, Action<FileDetail, Bitmap> onLoaded)
         {
             // Create a temp file but keep the extension from the original file
-            string tempFile = Path.GetTempFileName();
-            string typedFile = Path.ChangeExtension(tempFile, Path.GetExtension(item.Path));
+            var tempFile = Path.GetTempFileName();
+            var typedFile = Path.ChangeExtension(tempFile, Path.GetExtension(item.Path));
             File.Move(tempFile, typedFile);
 
             FileEncryption.FileDecrypt(GenerateEncryptedFilePath(item.EncryptedName), typedFile, encryptionKey);

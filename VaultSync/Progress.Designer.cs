@@ -47,7 +47,8 @@ namespace VaultSync
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ProgressForm));
             this.progressBar = new System.Windows.Forms.ProgressBar();
             this.abortButton = new System.Windows.Forms.Button();
-            this.fileName = new System.Windows.Forms.Label();
+            this.statusLabel = new System.Windows.Forms.Label();
+            this.filePath = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // progressBar
@@ -63,17 +64,23 @@ namespace VaultSync
             this.abortButton.UseVisualStyleBackColor = true;
             this.abortButton.Click += new System.EventHandler(this.AbortButton_Click);
             // 
-            // fileName
+            // statusLabel
             // 
-            resources.ApplyResources(this.fileName, "fileName");
-            this.fileName.Name = "fileName";
+            resources.ApplyResources(this.statusLabel, "statusLabel");
+            this.statusLabel.Name = "statusLabel";
+            // 
+            // filePath
+            // 
+            resources.ApplyResources(this.filePath, "filePath");
+            this.filePath.Name = "filePath";
             // 
             // ProgressForm
             // 
             resources.ApplyResources(this, "$this");
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ControlBox = false;
-            this.Controls.Add(this.fileName);
+            this.Controls.Add(this.filePath);
+            this.Controls.Add(this.statusLabel);
             this.Controls.Add(this.abortButton);
             this.Controls.Add(this.progressBar);
             this.MaximizeBox = false;
@@ -83,14 +90,14 @@ namespace VaultSync
             this.SizeGripStyle = System.Windows.Forms.SizeGripStyle.Hide;
             this.Load += new System.EventHandler(this.ProgressForm_Load);
             this.ResumeLayout(false);
-            this.PerformLayout();
-
         }
+
+        protected System.Windows.Forms.Label filePath;
 
         #endregion
 
         private System.Windows.Forms.ProgressBar progressBar;
         private System.Windows.Forms.Button abortButton;
-        private System.Windows.Forms.Label fileName;
+        private System.Windows.Forms.Label statusLabel;
     }
 }

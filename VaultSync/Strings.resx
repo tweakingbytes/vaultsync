@@ -217,4 +217,19 @@
   <data name="Yes" xml:space="preserve">
     <value>Yes</value>
   </data>
+  <data name="CleanupStage1Files" xml:space="preserve">
+    <value>Checking for files matching ignore patterns...</value>
+  </data>
+  <data name="CleanupStage2Files" xml:space="preserve">
+    <value>Checking for unindexed files...</value>
+  </data>
+  <data name="CleanupComplete" xml:space="preserve">
+    <value>Cleanup complete</value>
+  </data>
+  <data name="CleanupStage1Complete" xml:space="preserve">
+    <value>Stage 1 complete: {0} files removed</value>
+  </data>
+  <data name="CleanupStage2Complete" xml:space="preserve">
+    <value>Stage 2 complete: {0} files removed</value>
+  </data>
 </root>

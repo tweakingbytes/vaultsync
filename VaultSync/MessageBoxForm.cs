@@ -89,6 +89,17 @@ namespace VaultSync
                     break;
 
 
+                case MessageBoxButtons.OKCancel:
+                    button1.Text = Strings.OK;
+                    button1.DialogResult = DialogResult.OK;
+
+                    button2.Text = Strings.Cancel;
+                    button2.DialogResult = DialogResult.Cancel;
+
+                    Align2Buttons();
+                    break;
+
+
                 default:
                     throw new Exception(Strings.OtherButtonsUnimplemented);
             }

@@ -47,9 +47,9 @@ namespace VaultSync
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             this.syncList = new System.Windows.Forms.ListView();
-            this.name = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.type = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.host = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.name = new System.Windows.Forms.ColumnHeader();
+            this.type = new System.Windows.Forms.ColumnHeader();
+            this.host = new System.Windows.Forms.ColumnHeader();
             this.tabControl = new System.Windows.Forms.TabControl();
             this.contextMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.contextExtract = new System.Windows.Forms.ToolStripMenuItem();
@@ -59,14 +59,14 @@ namespace VaultSync
             this.moveHostToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.tabVault = new System.Windows.Forms.TabPage();
             this.contentsList = new System.Windows.Forms.ListView();
-            this.path = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.mod = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.size = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.fromHost = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.path = new System.Windows.Forms.ColumnHeader();
+            this.mod = new System.Windows.Forms.ColumnHeader();
+            this.size = new System.Windows.Forms.ColumnHeader();
+            this.fromHost = new System.Windows.Forms.ColumnHeader();
             this.tabSync = new System.Windows.Forms.TabPage();
             this.tabIgnore = new System.Windows.Forms.TabPage();
             this.ignoreList = new System.Windows.Forms.ListView();
-            this.columnPattern = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.columnPattern = new System.Windows.Forms.ColumnHeader();
             this.panelForTab = new System.Windows.Forms.Panel();
             this.panel2 = new System.Windows.Forms.Panel();
             this.panel1 = new System.Windows.Forms.Panel();
@@ -82,16 +82,14 @@ namespace VaultSync
             this.toolDelete = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripChangePwd = new System.Windows.Forms.ToolStripButton();
+            this.toolCleanup = new System.Windows.Forms.ToolStripButton();
             this.AutoSync = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             this.ViewType = new System.Windows.Forms.ToolStripComboBox();
             this.toolUpdate = new System.Windows.Forms.ToolStripButton();
             this.toolHelp = new System.Windows.Forms.ToolStripButton();
             this.panelPanelForPwd = new System.Windows.Forms.Panel();
-            this.btnDonate = new System.Windows.Forms.Button();
             this.startUpTimer = new System.Windows.Forms.Timer(this.components);
-            this.ShakerTimer = new System.Windows.Forms.Timer(this.components);
-            this.NagTimer = new System.Windows.Forms.Timer(this.components);
             this.tabControl.SuspendLayout();
             this.contextMenu.SuspendLayout();
             this.tabVault.SuspendLayout();
@@ -106,10 +104,7 @@ namespace VaultSync
             // 
             // syncList
             // 
-            this.syncList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
-            this.name,
-            this.type,
-            this.host});
+            this.syncList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { this.name, this.type, this.host });
             resources.ApplyResources(this.syncList, "syncList");
             this.syncList.FullRowSelect = true;
             this.syncList.HideSelection = false;
@@ -151,12 +146,7 @@ namespace VaultSync
             // contextMenu
             // 
             this.contextMenu.ImageScalingSize = new System.Drawing.Size(24, 24);
-            this.contextMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.contextExtract,
-            this.contextEdit,
-            this.contextIgnore,
-            this.contextDelete,
-            this.moveHostToolStripMenuItem});
+            this.contextMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.contextExtract, this.contextEdit, this.contextIgnore, this.contextDelete, this.moveHostToolStripMenuItem });
             this.contextMenu.Name = "contextMenu";
             resources.ApplyResources(this.contextMenu, "contextMenu");
             // 
@@ -199,11 +189,7 @@ namespace VaultSync
             // 
             // contentsList
             // 
-            this.contentsList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
-            this.path,
-            this.mod,
-            this.size,
-            this.fromHost});
+            this.contentsList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { this.path, this.mod, this.size, this.fromHost });
             this.contentsList.ContextMenuStrip = this.contextMenu;
             resources.ApplyResources(this.contentsList, "contentsList");
             this.contentsList.FullRowSelect = true;
@@ -251,8 +237,7 @@ namespace VaultSync
             // 
             // ignoreList
             // 
-            this.ignoreList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
-            this.columnPattern});
+            this.ignoreList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { this.columnPattern });
             resources.ApplyResources(this.ignoreList, "ignoreList");
             this.ignoreList.FullRowSelect = true;
             this.ignoreList.HideSelection = false;
@@ -297,22 +282,7 @@ namespace VaultSync
             // navigationStrip
             // 
             this.navigationStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
-            this.navigationStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.toolStripUpLevel,
-            this.toolStripUp,
-            this.toolStripSyncButton,
-            this.toolExtract,
-            this.toolStripSeparator1,
-            this.toolAddItem,
-            this.toolAddFolder,
-            this.toolDelete,
-            this.toolStripSeparator2,
-            this.toolStripChangePwd,
-            this.AutoSync,
-            this.toolStripSeparator3,
-            this.ViewType,
-            this.toolUpdate,
-            this.toolHelp});
+            this.navigationStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.toolStripUpLevel, this.toolStripUp, this.toolStripSyncButton, this.toolExtract, this.toolStripSeparator1, this.toolAddItem, this.toolAddFolder, this.toolDelete, this.toolStripSeparator2, this.toolStripChangePwd, this.toolCleanup, this.AutoSync, this.toolStripSeparator3, this.ViewType, this.toolUpdate, this.toolHelp });
             resources.ApplyResources(this.navigationStrip, "navigationStrip");
             this.navigationStrip.Name = "navigationStrip";
             // 
@@ -382,6 +352,13 @@ namespace VaultSync
             this.toolStripChangePwd.Name = "toolStripChangePwd";
             this.toolStripChangePwd.Click += new System.EventHandler(this.ToolStripChangePwd_Click);
             // 
+            // toolCleanup
+            // 
+            this.toolCleanup.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            resources.ApplyResources(this.toolCleanup, "toolCleanup");
+            this.toolCleanup.Name = "toolCleanup";
+            this.toolCleanup.Click += new System.EventHandler(this.ToolCleanup_Click);
+            // 
             // AutoSync
             // 
             this.AutoSync.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -399,10 +376,7 @@ namespace VaultSync
             resources.ApplyResources(this.ViewType, "ViewType");
             this.ViewType.AutoToolTip = true;
             this.ViewType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.ViewType.Items.AddRange(new object[] {
-            resources.GetString("ViewType.Items"),
-            resources.GetString("ViewType.Items1"),
-            resources.GetString("ViewType.Items2")});
+            this.ViewType.Items.AddRange(new object[] { resources.GetString("ViewType.Items"), resources.GetString("ViewType.Items1"), resources.GetString("ViewType.Items2") });
             this.ViewType.Name = "ViewType";
             this.ViewType.SelectedIndexChanged += new System.EventHandler(this.ViewType_SelectedIndexChanged);
             // 
@@ -423,34 +397,13 @@ namespace VaultSync
             // panelPanelForPwd
             // 
             resources.ApplyResources(this.panelPanelForPwd, "panelPanelForPwd");
-            this.panelPanelForPwd.Controls.Add(this.btnDonate);
             this.panelPanelForPwd.Controls.Add(this.navigationStrip);
             this.panelPanelForPwd.Name = "panelPanelForPwd";
-            // 
-            // btnDonate
-            // 
-            resources.ApplyResources(this.btnDonate, "btnDonate");
-            this.btnDonate.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
-            this.btnDonate.Name = "btnDonate";
-            this.btnDonate.UseVisualStyleBackColor = false;
-            this.btnDonate.Click += new System.EventHandler(this.BtnDonate_Click);
-            this.btnDonate.MouseEnter += new System.EventHandler(this.BtnDonate_MouseEnter);
             // 
             // startUpTimer
             // 
             this.startUpTimer.Interval = 1000;
             this.startUpTimer.Tick += new System.EventHandler(this.StartUpTimer_Tick);
-            // 
-            // ShakerTimer
-            // 
-            this.ShakerTimer.Interval = 60;
-            this.ShakerTimer.Tick += new System.EventHandler(this.ShakerTimer_Tick);
-            // 
-            // NagTimer
-            // 
-            this.NagTimer.Enabled = true;
-            this.NagTimer.Interval = 60000;
-            this.NagTimer.Tick += new System.EventHandler(this.NagTimer_Tick);
             // 
             // MainForm
             // 
@@ -478,7 +431,6 @@ namespace VaultSync
             this.panelPanelForPwd.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
 
         #endregion
@@ -501,6 +453,7 @@ namespace VaultSync
         private System.Windows.Forms.Panel panelPanelForPwd;
         private System.Windows.Forms.ColumnHeader fromHost;
         private System.Windows.Forms.ToolStripButton toolStripChangePwd;
+        private System.Windows.Forms.ToolStripButton toolCleanup;
         private System.Windows.Forms.ToolStripButton toolExtract;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         private System.Windows.Forms.ToolStripButton toolAddItem;
@@ -521,9 +474,6 @@ namespace VaultSync
         private System.Windows.Forms.Timer startUpTimer;
         private System.Windows.Forms.ToolStripButton AutoSync;
         private System.Windows.Forms.ToolStripMenuItem moveHostToolStripMenuItem;
-        private System.Windows.Forms.Button btnDonate;
-        private System.Windows.Forms.Timer ShakerTimer;
-        private System.Windows.Forms.Timer NagTimer;
         private System.Windows.Forms.ToolStripComboBox ViewType;
         private System.Windows.Forms.Label CurrentDirectory;
         private System.Windows.Forms.Panel panel1;

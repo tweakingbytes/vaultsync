@@ -39,48 +39,48 @@ namespace VaultSync
             return data;
         }
 
-        public static void FileEncrypt(string inputFile, string outputFile, RijndaelManaged AES)
+        public static void FileEncrypt(string inputFile, string outputFile, byte[] key, byte[] iv)
         {
-            try
+            using (var aes = new RijndaelManaged())
             {
-                // create output file name
-                using (FileStream fsCrypt = new FileStream(outputFile, FileMode.Create))
+                aes.Key = key;
+                aes.IV = iv;
+                aes.Mode = CipherMode.CFB;
+                FileEncrypt(inputFile, outputFile, aes);
+            }
+        }
+
+        public static void FileEncrypt(string inputFile, string outputFile, RijndaelManaged aes)
+        {
+            // create output file name
+            using (var fsCrypt = new FileStream(outputFile, FileMode.Create))
+            {
+                using (var cs = new CryptoStream(fsCrypt, aes.CreateEncryptor(), CryptoStreamMode.Write))
                 {
-                    using (CryptoStream cs = new CryptoStream(fsCrypt, AES.CreateEncryptor(), CryptoStreamMode.Write))
+
+                    using (var fsIn = new FileStream(inputFile, FileMode.Open, FileAccess.Read, FileShare.Read))
                     {
 
-                        using (FileStream fsIn = new FileStream(inputFile, FileMode.Open, FileAccess.Read, FileShare.Read))
+                        // create a big buffer (1mb)
+                        var buffer = new byte[1048576];
+                        int read;
+
+                        while ((read = fsIn.Read(buffer, 0, buffer.Length)) > 0)
                         {
-
-                            // create a big buffer (1mb)
-                            byte[] buffer = new byte[1048576];
-                            int read;
-
-                            while ((read = fsIn.Read(buffer, 0, buffer.Length)) > 0)
-                            {
-                                cs.Write(buffer, 0, read);
-                            }
+                            cs.Write(buffer, 0, read);
                         }
                     }
                 }
             }
-            catch (CryptographicException e)
-            {
-                MessageBoxForm.Show(Strings.CryptographicException + e);
-            }
-            catch (Exception ex)
-            {
-                MessageBoxForm.Show(Strings.Error + ex.Message);
-            }
         }
 
-        public static void FileDecrypt(string inputFile, string outputFile, RijndaelManaged AES)
+        public static void FileDecrypt(string inputFile, string outputFile, RijndaelManaged aes)
         {
             try
             {
                 using (FileStream fsCrypt = new FileStream(inputFile, FileMode.Open))
                 {
-                    using (CryptoStream cs = new CryptoStream(fsCrypt, AES.CreateDecryptor(), CryptoStreamMode.Read))
+                    using (CryptoStream cs = new CryptoStream(fsCrypt, aes.CreateDecryptor(), CryptoStreamMode.Read))
                     {
 
                         using (FileStream fsOut = new FileStream(outputFile, FileMode.Create))
@@ -106,13 +106,13 @@ namespace VaultSync
             }
         }
 
-        public static byte[] StringEncrypt(byte[] inputString, RijndaelManaged AES)
+        private static byte[] StringEncrypt(byte[] inputString, RijndaelManaged aes)
         {
-            using (ICryptoTransform encryptor = AES.CreateEncryptor())
+            using (var encryptor = aes.CreateEncryptor())
             {
-                using (MemoryStream ms = new MemoryStream())
+                using (var ms = new MemoryStream())
                 {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
+                    using (var cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
                     {
                         cs.Write(inputString, 0, inputString.Length);
                         cs.FlushFinalBlock();
@@ -122,21 +122,20 @@ namespace VaultSync
             }
         }
 
-        public static byte[] StringDecrypt(byte[] inputString, RijndaelManaged AES)
+        private static byte[] StringDecrypt(byte[] inputString, RijndaelManaged aes)
         {
-            using (ICryptoTransform decryptor = AES.CreateDecryptor())
+            using (var decryptor = aes.CreateDecryptor())
             {
-                using (MemoryStream ms = new MemoryStream(inputString))
+                using (var ms = new MemoryStream(inputString))
                 {
-                    using (CryptoStream reader = new CryptoStream(ms, decryptor, CryptoStreamMode.Read))
+                    using (var reader = new CryptoStream(ms, decryptor, CryptoStreamMode.Read))
                     {
-                        int decryptedByteCount = 0;
-                        byte[] buffer = new byte[100];
-                        decryptedByteCount = reader.Read(buffer, 0, buffer.Length);
+                        var buffer = new byte[100];
+                        var decryptedByteCount = reader.Read(buffer, 0, buffer.Length);
 
-                        byte[] decrypted = new byte[decryptedByteCount];
+                        var decrypted = new byte[decryptedByteCount];
 
-                        for (int i = 0; i < decryptedByteCount; ++i)
+                        for (var i = 0; i < decryptedByteCount; ++i)
                         {
                             decrypted[i] = buffer[i];
                         }
@@ -203,39 +202,39 @@ namespace VaultSync
         private static void GetActualPassword(string controlFile, string password, out byte[] salt, out byte[] actualPwd)
         {
             salt = new byte[32];
-            using (FileStream fsControl = new FileStream(controlFile, FileMode.Open))
+            using (var fsControl = new FileStream(controlFile, FileMode.Open))
             {
-                byte[] passwordBytes = System.Text.Encoding.UTF8.GetBytes(password);
-                byte[] encryptedPwd = new byte[48]; // Buffer size required for read
+                var passwordBytes = System.Text.Encoding.UTF8.GetBytes(password);
+                var encryptedPwd = new byte[48]; // Buffer size required for read
 
-                fsControl.Read(salt, 0, salt.Length);
-                int read = fsControl.Read(encryptedPwd, 0, encryptedPwd.Length);
+                _ = fsControl.Read(salt, 0, salt.Length);
+                _ = fsControl.Read(encryptedPwd, 0, encryptedPwd.Length);
 
-                RijndaelManaged aes = GetKey(salt, passwordBytes);
+                var aes = GetKey(salt, passwordBytes);
                 actualPwd = StringDecrypt(encryptedPwd, aes);
             }
         }
 
-        public static RijndaelManaged GetKey(byte[] salt, byte[] password)
+        private static RijndaelManaged GetKey(byte[] salt, byte[] password)
         {
             // Set Rijndael symmetric encryption algorithm
-            RijndaelManaged AES = new RijndaelManaged
+            var aes = new RijndaelManaged
             {
                 KeySize = 256,
                 BlockSize = 128,
             };
 
             var key = new Rfc2898DeriveBytes(password, salt, 50000);
-            AES.Key = key.GetBytes(AES.KeySize / 8);
-            AES.IV = key.GetBytes(AES.BlockSize / 8);
-            AES.Mode = CipherMode.CFB;
+            aes.Key = key.GetBytes(aes.KeySize / 8);
+            aes.IV = key.GetBytes(aes.BlockSize / 8);
+            aes.Mode = CipherMode.CFB;
 
-            return AES;
+            return aes;
         }
 
         public static RijndaelManaged ChangePassword(string controlFile, string oldPwd, string newPwd)
         {
-            string backupName = Path.ChangeExtension(controlFile, "bak");
+            var backupName = Path.ChangeExtension(controlFile, "bak");
             try
             {
                 // This is an inheritly risky operation. If anything goes wrong then the keys are lost and the vault is ruined.

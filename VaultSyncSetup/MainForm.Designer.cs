@@ -1,4 +1,4 @@
-﻿
+
 namespace Setup
 {
     partial class SetupForm
@@ -30,100 +30,162 @@ namespace Setup
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SetupForm));
-            this.label1 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
+            this.welcomeLabel = new System.Windows.Forms.Label();
+            this.stepIndicator = new System.Windows.Forms.Label();
+            this.welcomeMessageLabel = new System.Windows.Forms.Label();
+            this.installPathLabel = new System.Windows.Forms.Label();
+            this.installLocationTextBox = new System.Windows.Forms.TextBox();
             this.browseButton = new System.Windows.Forms.Button();
+            this.nonRemovableWarningLabel = new System.Windows.Forms.Label();
+            this.progressBar = new System.Windows.Forms.ProgressBar();
+            this.progressPercentLabel = new System.Windows.Forms.Label();
+            this.currentFileLabel = new System.Windows.Forms.Label();
             this.cancelButton = new System.Windows.Forms.Button();
-            this.InstallButton = new System.Windows.Forms.Button();
-            this.installLocation = new System.Windows.Forms.TextBox();
-            this.ErrorMessage = new System.Windows.Forms.Label();
+            this.nextButton = new System.Windows.Forms.Button();
+            this.backButton = new System.Windows.Forms.Button();
             this.SuspendLayout();
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(13, 13);
-            this.label1.MaximumSize = new System.Drawing.Size(570, 0);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(568, 78);
-            this.label1.TabIndex = 0;
-            this.label1.Text = resources.GetString("label1.Text");
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(13, 114);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(446, 13);
-            this.label2.TabIndex = 0;
-            this.label2.Text = "To install in following folder, press \'Install\'. Otherwise, edit the folder locat" +
-    "ion or press \'Browse\'.";
-            // 
+            //
+            // welcomeLabel
+            //
+            this.welcomeLabel.AutoSize = true;
+            this.welcomeLabel.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
+            this.welcomeLabel.Location = new System.Drawing.Point(15, 15);
+            this.welcomeLabel.Name = "welcomeLabel";
+            this.welcomeLabel.Size = new System.Drawing.Size(151, 21);
+            this.welcomeLabel.TabIndex = 0;
+            this.welcomeLabel.Text = "Welcome to VaultSync";
+            //
+            // stepIndicator
+            //
+            this.stepIndicator.AutoSize = true;
+            this.stepIndicator.Location = new System.Drawing.Point(15, 45);
+            this.stepIndicator.Name = "stepIndicator";
+            this.stepIndicator.Size = new System.Drawing.Size(62, 13);
+            this.stepIndicator.TabIndex = 1;
+            this.stepIndicator.Text = "Step 1 of 3";
+            //
+            // welcomeMessageLabel
+            //
+            this.welcomeMessageLabel.Location = new System.Drawing.Point(15, 75);
+            this.welcomeMessageLabel.Name = "welcomeMessageLabel";
+            this.welcomeMessageLabel.Size = new System.Drawing.Size(470, 55);
+            this.welcomeMessageLabel.TabIndex = 2;
+            this.welcomeMessageLabel.Text = "This wizard will guide you through VaultSync installation.\r\n\r\nClick Next to continue.";
+            //
+            // installPathLabel
+            //
+            this.installPathLabel.AutoSize = true;
+            this.installPathLabel.Location = new System.Drawing.Point(15, 145);
+            this.installPathLabel.Name = "installPathLabel";
+            this.installPathLabel.Size = new System.Drawing.Size(94, 13);
+            this.installPathLabel.TabIndex = 3;
+            this.installPathLabel.Text = "Installation folder:";
+            //
+            // installLocationTextBox
+            //
+            this.installLocationTextBox.Location = new System.Drawing.Point(15, 163);
+            this.installLocationTextBox.Name = "installLocationTextBox";
+            this.installLocationTextBox.Size = new System.Drawing.Size(395, 20);
+            this.installLocationTextBox.TabIndex = 4;
+            this.installLocationTextBox.TextChanged += new System.EventHandler(this.InstallLocation_TextChanged);
+            //
             // browseButton
-            // 
-            this.browseButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.browseButton.Location = new System.Drawing.Point(507, 131);
+            //
+            this.browseButton.Location = new System.Drawing.Point(415, 161);
             this.browseButton.Name = "browseButton";
             this.browseButton.Size = new System.Drawing.Size(75, 23);
-            this.browseButton.TabIndex = 2;
+            this.browseButton.TabIndex = 5;
             this.browseButton.Text = "Browse";
             this.browseButton.UseVisualStyleBackColor = true;
             this.browseButton.Click += new System.EventHandler(this.BrowseButton_Click);
-            // 
+            //
+            // nonRemovableWarningLabel
+            //
+            this.nonRemovableWarningLabel.AutoSize = true;
+            this.nonRemovableWarningLabel.Location = new System.Drawing.Point(15, 190);
+            this.nonRemovableWarningLabel.Name = "nonRemovableWarningLabel";
+            this.nonRemovableWarningLabel.Size = new System.Drawing.Size(470, 13);
+            this.nonRemovableWarningLabel.TabIndex = 6;
+            this.nonRemovableWarningLabel.Text = "Warning: Non-removable drive selected. Consider another location for your Vault.";
+            this.nonRemovableWarningLabel.Visible = false;
+            //
+            // progressBar
+            //
+            this.progressBar.Location = new System.Drawing.Point(15, 145);
+            this.progressBar.Name = "progressBar";
+            this.progressBar.Size = new System.Drawing.Size(475, 25);
+            this.progressBar.TabIndex = 7;
+            //
+            // progressPercentLabel
+            //
+            this.progressPercentLabel.AutoSize = true;
+            this.progressPercentLabel.Location = new System.Drawing.Point(15, 175);
+            this.progressPercentLabel.Name = "progressPercentLabel";
+            this.progressPercentLabel.Size = new System.Drawing.Size(30, 13);
+            this.progressPercentLabel.TabIndex = 8;
+            this.progressPercentLabel.Text = "0%";
+            //
+            // currentFileLabel
+            //
+            this.currentFileLabel.AutoSize = true;
+            this.currentFileLabel.Location = new System.Drawing.Point(15, 193);
+            this.currentFileLabel.Name = "currentFileLabel";
+            this.currentFileLabel.Size = new System.Drawing.Size(83, 13);
+            this.currentFileLabel.TabIndex = 9;
+            this.currentFileLabel.Text = "Extracting: ...";
+            //
             // cancelButton
-            // 
+            //
             this.cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.cancelButton.Location = new System.Drawing.Point(507, 208);
+            this.cancelButton.Location = new System.Drawing.Point(415, 300);
             this.cancelButton.Name = "cancelButton";
             this.cancelButton.Size = new System.Drawing.Size(75, 23);
-            this.cancelButton.TabIndex = 4;
+            this.cancelButton.TabIndex = 10;
             this.cancelButton.Text = "Cancel";
             this.cancelButton.UseVisualStyleBackColor = true;
             this.cancelButton.Click += new System.EventHandler(this.CancelButton_Click);
-            // 
-            // InstallButton
-            // 
-            this.InstallButton.Location = new System.Drawing.Point(412, 208);
-            this.InstallButton.Name = "InstallButton";
-            this.InstallButton.Size = new System.Drawing.Size(75, 23);
-            this.InstallButton.TabIndex = 3;
-            this.InstallButton.Text = "Install";
-            this.InstallButton.UseVisualStyleBackColor = true;
-            this.InstallButton.Click += new System.EventHandler(this.InstallButton_Click);
-            // 
-            // installLocation
-            // 
-            this.installLocation.Location = new System.Drawing.Point(17, 133);
-            this.installLocation.Name = "installLocation";
-            this.installLocation.Size = new System.Drawing.Size(470, 20);
-            this.installLocation.TabIndex = 1;
-            this.installLocation.TextChanged += new System.EventHandler(this.InstallLocation_TextChanged);
-            // 
-            // ErrorMessage
-            // 
-            this.ErrorMessage.AutoSize = true;
-            this.ErrorMessage.Location = new System.Drawing.Point(16, 173);
-            this.ErrorMessage.Name = "ErrorMessage";
-            this.ErrorMessage.Size = new System.Drawing.Size(521, 13);
-            this.ErrorMessage.TabIndex = 5;
-            this.ErrorMessage.Text = "You have selected a non-removable drive for the installation. Consider if this is" +
-    " the best place to put the Vault.";
-            this.ErrorMessage.Visible = false;
-            // 
+            //
+            // nextButton
+            //
+            this.nextButton.Location = new System.Drawing.Point(320, 300);
+            this.nextButton.Name = "nextButton";
+            this.nextButton.Size = new System.Drawing.Size(75, 23);
+            this.nextButton.TabIndex = 11;
+            this.nextButton.Text = "Next >";
+            this.nextButton.UseVisualStyleBackColor = true;
+            this.nextButton.Click += new System.EventHandler(this.NextButton_Click);
+            //
+            // backButton
+            //
+            this.backButton.Enabled = false;
+            this.backButton.Location = new System.Drawing.Point(225, 300);
+            this.backButton.Name = "backButton";
+            this.backButton.Size = new System.Drawing.Size(75, 23);
+            this.backButton.TabIndex = 12;
+            this.backButton.Text = "< Back";
+            this.backButton.UseVisualStyleBackColor = true;
+            this.backButton.Click += new System.EventHandler(this.BackButton_Click);
+            //
             // SetupForm
-            // 
-            this.AcceptButton = this.InstallButton;
+            //
+            this.AcceptButton = this.nextButton;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.cancelButton;
-            this.ClientSize = new System.Drawing.Size(600, 243);
-            this.Controls.Add(this.ErrorMessage);
-            this.Controls.Add(this.installLocation);
-            this.Controls.Add(this.InstallButton);
+            this.ClientSize = new System.Drawing.Size(510, 350);
+            this.Controls.Add(this.backButton);
+            this.Controls.Add(this.nextButton);
             this.Controls.Add(this.cancelButton);
+            this.Controls.Add(this.currentFileLabel);
+            this.Controls.Add(this.progressPercentLabel);
+            this.Controls.Add(this.progressBar);
+            this.Controls.Add(this.nonRemovableWarningLabel);
             this.Controls.Add(this.browseButton);
-            this.Controls.Add(this.label2);
-            this.Controls.Add(this.label1);
+            this.Controls.Add(this.installLocationTextBox);
+            this.Controls.Add(this.installPathLabel);
+            this.Controls.Add(this.welcomeMessageLabel);
+            this.Controls.Add(this.stepIndicator);
+            this.Controls.Add(this.welcomeLabel);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
@@ -139,13 +201,18 @@ namespace Setup
 
         #endregion
 
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label welcomeLabel;
+        private System.Windows.Forms.Label stepIndicator;
+        private System.Windows.Forms.Label welcomeMessageLabel;
+        private System.Windows.Forms.Label installPathLabel;
+        private System.Windows.Forms.TextBox installLocationTextBox;
         private System.Windows.Forms.Button browseButton;
+        private System.Windows.Forms.Label nonRemovableWarningLabel;
+        private System.Windows.Forms.ProgressBar progressBar;
+        private System.Windows.Forms.Label progressPercentLabel;
+        private System.Windows.Forms.Label currentFileLabel;
         private System.Windows.Forms.Button cancelButton;
-        private System.Windows.Forms.Button InstallButton;
-        private System.Windows.Forms.TextBox installLocation;
-        private System.Windows.Forms.Label ErrorMessage;
+        private System.Windows.Forms.Button nextButton;
+        private System.Windows.Forms.Button backButton;
     }
 }
-

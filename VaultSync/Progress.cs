@@ -26,8 +26,15 @@ namespace VaultSync
         protected Int64 total;
         private Int64 count;
         private bool aborting;
+        protected string currentStatus;
         protected DirectoryManagement manager;
         protected static readonly int CLOSE_DELAY = 200; // Milliseconds to wait after progress completes before closing the form
+
+        public string StatusText
+        {
+            get => statusLabel.Text;
+            set => Invoke(new Action(() => { statusLabel.Text = value; currentStatus = value; }));
+        }
 
         public ProgressForm(DirectoryManagement mgr)
         {
@@ -37,6 +44,8 @@ namespace VaultSync
             aborting = false;
             count = 0;
             InitializeComponent();
+            statusLabel.Text = string.Empty;
+            filePath.Text = string.Empty;
         }
 
         private void AbortButton_Click(object sender, EventArgs e)
@@ -57,7 +66,7 @@ namespace VaultSync
                 {
                     percent = 100;
                 }
-                Invoke(new Action(() => {progressBar.Value = percent; fileName.Text = item; }));
+                Invoke(new Action(() => {progressBar.Value = percent; statusLabel.Text = currentStatus; filePath.Text = item; }));
             }
         }
     }
@@ -123,6 +132,54 @@ namespace VaultSync
         {
             await Task.Run(() => { total = manager.CountSelectedFiles(items); });
             await Task.Run(() => { manager.DeleteFiles(items); });
+            await Task.Delay(CLOSE_DELAY);
+            Close();
+        }
+    }
+
+    public class CleanupProgressForm : ProgressForm
+    {
+        public Int64 Stage1Count { get; private set; }
+        public Int64 Stage2Count { get; private set; }
+
+        public CleanupProgressForm(DirectoryManagement mgr) : base(mgr)
+        {
+            Stage1Count = 0;
+            Stage2Count = 0;
+        }
+
+        override protected void ProgressForm_Load(object sender, EventArgs e)
+        {
+            RunCleanup();
+        }
+
+        async private void RunCleanup()
+        {
+            filePath.Text = string.Empty;
+
+            // Stage 1: Count and execute
+            StatusText = Strings.CleanupStage1Files;
+            await Task.Run(() => { total = manager.CountCleanupStage1Files(); });
+            if (total > 0)
+            {
+                StatusText = Strings.CleanupStage1Files;
+                await Task.Run(() => {
+                    manager.DoCleanupStage1();
+                    Stage1Count = manager.Counter;
+                });
+            }
+
+            // Stage 2: Count orphaned files and delete them
+            await Task.Run(() => { total = manager.CountCleanupStage2Files(); });
+            if (total > 0)
+            {
+                StatusText = Strings.CleanupStage2Files;
+                await Task.Run(() => {
+                    manager.DoCleanupStage2();
+                    Stage2Count = manager.Counter;
+                });
+            }
+
             await Task.Delay(CLOSE_DELAY);
             Close();
         }

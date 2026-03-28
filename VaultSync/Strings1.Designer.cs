@@ -329,5 +329,50 @@ namespace VaultSync {
                 return ResourceManager.GetString("Yes", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Checking for files matching ignore patterns....
+        /// </summary>
+        internal static string CleanupStage1Files {
+            get {
+                return ResourceManager.GetString("CleanupStage1Files", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Checking for unindexed files....
+        /// </summary>
+        internal static string CleanupStage2Files {
+            get {
+                return ResourceManager.GetString("CleanupStage2Files", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cleanup complete.
+        /// </summary>
+        internal static string CleanupComplete {
+            get {
+                return ResourceManager.GetString("CleanupComplete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stage 1 complete: {0} files removed.
+        /// </summary>
+        internal static string CleanupStage1Complete {
+            get {
+                return ResourceManager.GetString("CleanupStage1Complete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stage 2 complete: {0} files removed.
+        /// </summary>
+        internal static string CleanupStage2Complete {
+            get {
+                return ResourceManager.GetString("CleanupStage2Complete", resourceCulture);
+            }
+        }
     }
 }

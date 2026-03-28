@@ -526,6 +526,30 @@ namespace VaultSync
             }
         }
 
+        // Perform an action on each item in the directory table
+        public void ListAllItems(System.Action<FileDetail> action)
+        {
+            lock (db)
+            {
+                try
+                {
+                    var cmd = db.CreateCommand();
+                    cmd.CommandText = "select path, encryptedname, size, ifnull(createdate, 0), moddate, parent, host from directory";
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            action(GenFileDetails(reader));
+                        }
+                    }
+                }
+                catch (SQLiteException e)
+                {
+                    MessageBoxForm.Show(e.Message);
+                }
+            }
+        }
+
         public bool InsertSyncPoint(string host, string path, SyncType type)
         {
             lock (db)

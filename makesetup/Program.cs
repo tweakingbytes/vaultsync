@@ -31,7 +31,7 @@ namespace makesetup
                         {
                             setup.Write(b, 0, bytes);
                         }
-                        b[0] = (byte)((insertPoint >> 32) & 0xFF);
+                        b[0] = (byte)((insertPoint >> 24) & 0xFF);
                         b[1] = (byte)((insertPoint >> 16) & 0xFF);
                         b[2] = (byte)((insertPoint >> 8) & 0xFF);
                         b[3] = (byte)(insertPoint & 0xFF);

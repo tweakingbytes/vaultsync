@@ -282,8 +282,10 @@ namespace VaultSync
 
             if (directoryManager.Create())
             {
-                listCache = new ListCache(directoryManager.DB);
+                listCache = new ListCache(directoryManager.Db);
+                RereshIgnoreView();
                 toolStripChangePwd.Enabled = true;
+                toolCleanup.Enabled = true;
                 toolHelp.Enabled = true;
                 toolUpdate.Enabled = true;
             }
@@ -312,6 +314,7 @@ namespace VaultSync
                 if (OpenVault(password))
                 {
                     toolStripChangePwd.Enabled = true;
+                    toolCleanup.Enabled = true;
                     toolHelp.Enabled = true;
                     toolUpdate.Enabled = true;
                     Cursor = Cursors.Arrow;
@@ -338,7 +341,7 @@ namespace VaultSync
 
             if (directoryManager.Open())
             {
-                listCache = new ListCache(directoryManager.DB);
+                listCache = new ListCache(directoryManager.Db);
                 UseWaitCursor = true;
                 syncList.BeginUpdate();
                 directoryManager.LoadSyncNames(UpdateSyncList, null);
@@ -369,7 +372,7 @@ namespace VaultSync
         {
             try
             {
-                var viewType = directoryManager.DB.GetParameter("view-type");
+                var viewType = directoryManager.Db.GetParameter("view-type");
                 ViewType.SelectedIndex = Int32.Parse(viewType);
             }
             catch
@@ -389,7 +392,7 @@ namespace VaultSync
         private void SetAutoSync()
         {
             AutoSync.Enabled = true;
-            string doAutosync = directoryManager.DB.GetParameter("auto-sync");
+            string doAutosync = directoryManager.Db.GetParameter("auto-sync");
             AutoSync.Checked = doAutosync != null && doAutosync.Equals("yes");
         }
 
@@ -419,6 +422,10 @@ namespace VaultSync
                     syncList.BeginUpdate();
                     foreach (string name in dlg.FileNames)
                     {
+                        // Skip NTUSER files (Windows user profile files)
+                        if (Path.GetFileName(name).StartsWith("NTUSER", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
                         // Add the file to the list if it was sucessfully added to the database (duplicates are ignored)
                         AddSyncItem(name, DataConnector.SyncType.File);
                     }
@@ -439,6 +446,37 @@ namespace VaultSync
 
                 if (result == DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.SelectedPath))
                 {
+                    // Get the full path to use for ignore patterns
+                    string basePath = dlg.SelectedPath;
+
+                    // Scan for immediate subfolders
+                    string[] subfolders = Directory.GetDirectories(dlg.SelectedPath)
+                        .Select(Path.GetFileName)
+                        .Where(name => !string.IsNullOrEmpty(name))
+                        .Where(name => (new DirectoryInfo(Path.Combine(dlg.SelectedPath, name)).Attributes &
+                            (FileAttributes.Hidden | FileAttributes.System)) == 0)
+                        .ToArray();
+
+                    // If subfolders exist, show the exclusion assistant
+                    if (subfolders.Length > 0)
+                    {
+                        using (SubfolderIgnoreForm excludeDlg = new SubfolderIgnoreForm())
+                        {
+                            excludeDlg.SetSubfolders(subfolders);
+                            if (excludeDlg.ShowDialog() == DialogResult.OK)
+                            {
+                                // Add selected subfolders to ignore list with full path
+                                foreach (string folder in excludeDlg.SelectedFolders)
+                                {
+                                    // Add wildcard for proper glob matching with full filesystem path
+                                    string pattern = basePath + Path.DirectorySeparatorChar + folder + "*";
+                                    directoryManager.InsertIgnoreItem(pattern);
+                                    UpdateIgnoreList(pattern);
+                                }
+                            }
+                        }
+                    }
+
                     AddSyncItem(dlg.SelectedPath, DataConnector.SyncType.Folder);
                     syncList.Sort();
                 }
@@ -526,7 +564,8 @@ namespace VaultSync
             if (detail.IsFolder)
             {
                 // This is a directory entry so add a wild card to make it ignore all paths below the directory
-                pattern = item.Name + Path.DirectorySeparatorChar + "*";
+                // Use the full path from the vault root
+                pattern = detail.Path + Path.DirectorySeparatorChar + "*";
             }
             else
             {
@@ -723,6 +762,15 @@ namespace VaultSync
             }
         }
 
+        private void ToolCleanup_Click(object sender, EventArgs e)
+        {
+            CleanupProgressForm progress = new CleanupProgressForm(directoryManager);
+            progress.ShowDialog();
+
+            MessageBoxForm.Show(string.Format(Strings.CleanupComplete));
+            RefreshContentView();
+        }
+
         private void TabControl_KeyDown(object sender, KeyEventArgs e)
         {
             switch (e.KeyCode)
@@ -737,7 +785,7 @@ namespace VaultSync
 
                 case Keys.F2:
                     // Show the name of the temp database file
-                    MessageBoxForm.Show(directoryManager.TempDBName.Replace('\\', '/')); // Make the path compatible with SQLite command shell
+                    MessageBoxForm.Show(directoryManager.TempDbName.Replace('\\', '/')); // Make the path compatible with SQLite command shell
                     e.Handled = true;
                     break;
 
@@ -764,6 +812,10 @@ namespace VaultSync
                 }
                 else
                 {
+                    // Skip NTUSER files (Windows user profile files)
+                    if (Path.GetFileName(path).StartsWith("NTUSER", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
                     AddSyncItem(path, DataConnector.SyncType.File);
                 }
             }
@@ -1023,8 +1075,6 @@ namespace VaultSync
         {
             startUpTimer.Stop();
             startUpTimer.Enabled = false;
-            StartShake();
-            NagTimer.Start();
             DoAutoSync();
             UpdateCheck checker = new UpdateCheck();
             checker.OnVersionResult += OnVersionCheckResult;
@@ -1068,7 +1118,7 @@ namespace VaultSync
                 check = "yes";
             }
  
-            directoryManager.DB.UpdateParameter("auto-sync", check);
+            directoryManager.Db.UpdateParameter("auto-sync", check);
             SetAutoSync();
         }
 
@@ -1086,71 +1136,12 @@ namespace VaultSync
             }
         }
 
-        private void BtnDonate_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                Process.Start("https://www.paypal.com/donate/?hosted_button_id=8DY8ZCSBLQ3SN");
-            }
-            catch (Exception ex)
-            {
-                MessageBoxForm.Show("Can't open the PayPal web site " + ex.Message);
-            }
-
-        }
-
-        private int timerCount;
-
-        private void StartShake()
-        {
-            if (timerCount != 0)
-            {
-                return;
-            }
-
-            timerCount = 0;
-            ShakerTimer.Enabled = true;
-            ShakerTimer.Start();
-        }
-
-        private void ShakerTimer_Tick(object sender, EventArgs e)
-        {
-            const int SHAKE_SIZE = 1;
-
-            if ((timerCount & 1) == 0)
-            {
-                btnDonate.Top += SHAKE_SIZE;
-            }
-            else
-            {
-                btnDonate.Top -= SHAKE_SIZE;
-            }
-
-            timerCount += 1;
-            if (timerCount >= 12) // Make it even so the buton resets to home location
-            {
-                ShakerTimer.Stop();
-                timerCount = 0;
-            }
-
-        }
-
-        private void BtnDonate_MouseEnter(object sender, EventArgs e)
-        {
-            StartShake();
-        }
-
-        private void NagTimer_Tick(object sender, EventArgs e)
-        {
-            StartShake();
-        }
-
         private void ViewType_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
                 var index = ViewType.SelectedIndex.ToString();
-                var updated = directoryManager.DB.UpdateParameter("view-type", index);
+                var updated = directoryManager.Db.UpdateParameter("view-type", index);
                 if (!updated)
                 {
                     MessageBoxForm.Show(Strings.UpdateViewTypeFailed);
