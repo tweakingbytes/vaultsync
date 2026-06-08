@@ -32,7 +32,7 @@ namespace VaultSync
 
         private DirectoryManagement directoryManager; // single instance of the directory manager
         private ListCache listCache;
-        private static readonly int MAX_LOGIN_ATTEMPTS = 5;
+        private const int MaxLoginAttempts = 5;
 
         public MainForm()
         {
@@ -199,12 +199,18 @@ namespace VaultSync
         // Can rehost items if any are selected or on the context menu if items exist
         private void SetReHostEnable()
         {
+            if (contentsList.SelectedIndices.Count == 0)
+            {
+                moveHostToolStripMenuItem.Enabled = false;
+                return;
+            }
+            
+            var item = listCache.GetItem(contentsList.SelectedIndices[0]); // Item under the mouse
             if (tabControl.SelectedTab == tabVault && contentsList.SelectedIndices.Count > 0)
             {
-                ListViewItem item = listCache.GetItem(contentsList.SelectedIndices[0]); // Item under the mouse
-                FileDetail detail = (FileDetail)item.Tag;
+                var detail = (FileDetail)item.Tag;
 
-                moveHostToolStripMenuItem.Enabled = (detail.Host != "" && detail.Host != System.Environment.MachineName);
+                moveHostToolStripMenuItem.Enabled = (detail.Host != "" && detail.Host != Environment.MachineName);
             }
             else
             {
@@ -217,8 +223,8 @@ namespace VaultSync
         // The job parameter isn't used here but is required by other handlers
         private void UpdateSyncList(string host, string path, DataConnector.SyncType type, Action<string> job)
         {
-            ListViewItem item = new ListViewItem(path);
-            string typeString = Utils.TypeString(type);
+            var item = new ListViewItem(path);
+            var typeString = Utils.TypeString(type);
             item.Name = path;
             item.SubItems.Add(typeString);
             item.SubItems.Add(host);
@@ -229,7 +235,7 @@ namespace VaultSync
         // Action handler for the ignore list.
         private void UpdateIgnoreList(string pattern)
         {
-            ListViewItem item = new ListViewItem(pattern)
+            var item = new ListViewItem(pattern)
             {
                 Name = pattern
             };
@@ -239,7 +245,7 @@ namespace VaultSync
         private void MainForm_Load(object sender, EventArgs e)
         {
             // See if the program is already running and don't let it be run twice
-            CheckForExisitingProcess();
+            CheckForExistingProcess();
 
             // Assign the image cache to the sync and file list views
             ImageCache.Init();
@@ -248,36 +254,27 @@ namespace VaultSync
             syncList.SmallImageList = ImageCache.SmallThumbnail;
         }
 
-        void CheckForExisitingProcess()
+        private static void CheckForExistingProcess()
         {
-            string me = Process.GetCurrentProcess().ProcessName;
-            int count = 0;
-            foreach (Process proc in Process.GetProcesses())
-            {
-                if (proc.ProcessName.Equals(me))
-                {
-                    count++;
-                }
-            }
+            var me = Process.GetCurrentProcess().ProcessName;
+            var count = Process.GetProcesses().Count(proc => proc.ProcessName.Equals(me));
 
-            if (count > 1)
-            {
-                MessageBoxForm.Show(Strings.DuplicateProcess);
+            if (count <= 1) return;
+            MessageBoxForm.Show(Strings.DuplicateProcess);
 
-                Application.Exit();
-            }
+            Application.Exit();
         }
 
         private void CreateVault()
         {
-            ChangePasswordForm pwd = new ChangePasswordForm();
+            var pwd = new ChangePasswordForm();
             if (pwd.ShowDialog() == DialogResult.Cancel)
             {
                 Application.Exit();
                 return;
             }
 
-            string vaultLocation = VaultPath();
+            var vaultLocation = VaultPath();
             directoryManager = new DirectoryManagement(pwd.Password, vaultLocation);
 
             if (directoryManager.Create())
@@ -288,6 +285,7 @@ namespace VaultSync
                 toolCleanup.Enabled = true;
                 toolHelp.Enabled = true;
                 toolUpdate.Enabled = true;
+                AutoSync.Enabled = true;
             }
             else
             {
@@ -300,15 +298,15 @@ namespace VaultSync
         // Keep asking for a password until the database successfully opens, we run out of attempts or the user gives up
         private void TryToOpenTheDatabase()
         {
-            PasswordForm pwd = new PasswordForm();
-            for (int i =0; i < MAX_LOGIN_ATTEMPTS; i += 1)
+            var pwd = new PasswordForm();
+            for (var i =0; i < MaxLoginAttempts; i += 1)
             {
                 if (pwd.ShowDialog() == DialogResult.Cancel)
                 {
                     Application.Exit();
                     return;
                 }
-                string password = pwd.Password;
+                var password = pwd.Password;
                 pwd.DisplayIncorrectPassword();
                 Cursor = Cursors.WaitCursor;
                 if (OpenVault(password))
@@ -329,33 +327,30 @@ namespace VaultSync
             MessageBoxForm.Show(Strings.TooManyAttempts);
             
             Application.Exit();
-            return;
         }
 
         // Open the vault if the password is correct
         // Return false if the vault won't open
         private bool OpenVault(string password)
         {
-            string vaultLocation = VaultPath();
+            var vaultLocation = VaultPath();
             directoryManager = new DirectoryManagement(password, vaultLocation);
 
-            if (directoryManager.Open())
-            {
-                listCache = new ListCache(directoryManager.Db);
-                UseWaitCursor = true;
-                syncList.BeginUpdate();
-                directoryManager.LoadSyncNames(UpdateSyncList, null);
-                syncList.EndUpdate();
-                syncList.Sort();
-                RefreshContentView();
-                RereshIgnoreView();
-                SetToolEnables();
-                SetAutoSync();
-                SetViewType();
-                UseWaitCursor = false;
-                return true;
-            }
-            return false;
+            if (!directoryManager.Open()) return false;
+            
+            listCache = new ListCache(directoryManager.Db);
+            UseWaitCursor = true;
+            syncList.BeginUpdate();
+            directoryManager.LoadSyncNames(UpdateSyncList, null);
+            syncList.EndUpdate();
+            syncList.Sort();
+            RefreshContentView();
+            RereshIgnoreView();
+            SetToolEnables();
+            SetAutoSync();
+            SetViewType();
+            UseWaitCursor = false;
+            return true;
         }
 
         private void SetListViewType()
@@ -392,7 +387,7 @@ namespace VaultSync
         private void SetAutoSync()
         {
             AutoSync.Enabled = true;
-            string doAutosync = directoryManager.Db.GetParameter("auto-sync");
+            var doAutosync = directoryManager.Db.GetParameter("auto-sync");
             AutoSync.Checked = doAutosync != null && doAutosync.Equals("yes");
         }
 
@@ -412,22 +407,22 @@ namespace VaultSync
         // Open a multiselect file dialog and add each file selected
         private void AddFileClick()
         {
-            using (OpenFileDialog dlg = new OpenFileDialog())
+            using (var dlg = new OpenFileDialog())
             {
                 dlg.Multiselect = true;
-                DialogResult result = dlg.ShowDialog();
+                var result = dlg.ShowDialog();
 
                 if (result == DialogResult.OK)
                 {
                     syncList.BeginUpdate();
-                    foreach (string name in dlg.FileNames)
+                    foreach (var fileName in dlg.FileNames)
                     {
                         // Skip NTUSER files (Windows user profile files)
-                        if (Path.GetFileName(name).StartsWith("NTUSER", StringComparison.OrdinalIgnoreCase))
+                        if (Path.GetFileName(fileName).StartsWith("NTUSER", StringComparison.OrdinalIgnoreCase))
                             continue;
 
                         // Add the file to the list if it was sucessfully added to the database (duplicates are ignored)
-                        AddSyncItem(name, DataConnector.SyncType.File);
+                        AddSyncItem(fileName, DataConnector.SyncType.File);
                     }
                     syncList.EndUpdate();
                     syncList.Sort();
@@ -440,36 +435,34 @@ namespace VaultSync
         // Open a folder browser dialog and add the selected folder
         private void AddFolderClick()
         {
-            using (FolderBrowserDialog dlg = new FolderBrowserDialog())
+            using (var dlg = new FolderBrowserDialog())
             {
-                DialogResult result = dlg.ShowDialog();
+                var result = dlg.ShowDialog();
 
                 if (result == DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.SelectedPath))
                 {
                     // Get the full path to use for ignore patterns
-                    string basePath = dlg.SelectedPath;
+                    var basePath = dlg.SelectedPath;
 
                     // Scan for immediate subfolders
-                    string[] subfolders = Directory.GetDirectories(dlg.SelectedPath)
+                    var subfolders = Directory.GetDirectories(dlg.SelectedPath)
                         .Select(Path.GetFileName)
-                        .Where(name => !string.IsNullOrEmpty(name))
-                        .Where(name => (new DirectoryInfo(Path.Combine(dlg.SelectedPath, name)).Attributes &
-                            (FileAttributes.Hidden | FileAttributes.System)) == 0)
+                        .Where(fileName => !string.IsNullOrEmpty(fileName))
+                        .Where(fileName => (new DirectoryInfo(Path.Combine(dlg.SelectedPath, fileName)).Attributes &
+                                            (FileAttributes.Hidden | FileAttributes.System)) == 0)
                         .ToArray();
 
                     // If subfolders exist, show the exclusion assistant
                     if (subfolders.Length > 0)
                     {
-                        using (SubfolderIgnoreForm excludeDlg = new SubfolderIgnoreForm())
+                        using (var excludeDlg = new SubfolderIgnoreForm())
                         {
                             excludeDlg.SetSubfolders(subfolders);
                             if (excludeDlg.ShowDialog() == DialogResult.OK)
                             {
                                 // Add selected subfolders to ignore list with full path
-                                foreach (string folder in excludeDlg.SelectedFolders)
+                                foreach (var pattern in excludeDlg.SelectedFolders.Select(folder => basePath + Path.DirectorySeparatorChar + folder + "*"))
                                 {
-                                    // Add wildcard for proper glob matching with full filesystem path
-                                    string pattern = basePath + Path.DirectorySeparatorChar + folder + "*";
                                     directoryManager.InsertIgnoreItem(pattern);
                                     UpdateIgnoreList(pattern);
                                 }
@@ -744,18 +737,18 @@ namespace VaultSync
         private void MainForm_Shown(object sender, EventArgs e)
         {
             if (!Directory.Exists(VaultPath()))
-                {
-                    CreateVault();
-                }
-                else
-                {
-                    TryToOpenTheDatabase();
-                }
+            {
+                CreateVault();
             }
+            else
+            {
+                TryToOpenTheDatabase();
+            }
+        }
 
-            private void ToolStripChangePwd_Click(object sender, EventArgs e)
+        private void ToolStripChangePwd_Click(object sender, EventArgs e)
         {
-            ChangePasswordForm dlg = new ChangePasswordForm();
+            var dlg = new ChangePasswordForm();
             if (dlg.ShowDialog() == DialogResult.OK)
             {
                 directoryManager.ChangePassword(dlg.Password);
@@ -764,7 +757,7 @@ namespace VaultSync
 
         private void ToolCleanup_Click(object sender, EventArgs e)
         {
-            CleanupProgressForm progress = new CleanupProgressForm(directoryManager);
+            var progress = new CleanupProgressForm(directoryManager);
             progress.ShowDialog();
 
             MessageBoxForm.Show(string.Format(Strings.CleanupComplete));
@@ -797,6 +790,183 @@ namespace VaultSync
                         e.Handled = true;
                     }
                     break;
+                case Keys.KeyCode:
+                case Keys.Modifiers:
+                case Keys.None:
+                case Keys.LButton:
+                case Keys.RButton:
+                case Keys.Cancel:
+                case Keys.MButton:
+                case Keys.XButton1:
+                case Keys.XButton2:
+                case Keys.Back:
+                case Keys.Tab:
+                case Keys.LineFeed:
+                case Keys.Clear:
+                case Keys.Return:
+                case Keys.ShiftKey:
+                case Keys.ControlKey:
+                case Keys.Menu:
+                case Keys.Pause:
+                case Keys.Capital:
+                case Keys.KanaMode:
+                case Keys.JunjaMode:
+                case Keys.FinalMode:
+                case Keys.HanjaMode:
+                case Keys.Escape:
+                case Keys.IMEConvert:
+                case Keys.IMENonconvert:
+                case Keys.IMEAccept:
+                case Keys.IMEModeChange:
+                case Keys.Space:
+                case Keys.Prior:
+                case Keys.Next:
+                case Keys.End:
+                case Keys.Home:
+                case Keys.Left:
+                case Keys.Up:
+                case Keys.Right:
+                case Keys.Down:
+                case Keys.Select:
+                case Keys.Print:
+                case Keys.Execute:
+                case Keys.Snapshot:
+                case Keys.Insert:
+                case Keys.Help:
+                case Keys.D0:
+                case Keys.D1:
+                case Keys.D2:
+                case Keys.D3:
+                case Keys.D4:
+                case Keys.D5:
+                case Keys.D6:
+                case Keys.D7:
+                case Keys.D8:
+                case Keys.D9:
+                case Keys.A:
+                case Keys.B:
+                case Keys.C:
+                case Keys.D:
+                case Keys.E:
+                case Keys.F:
+                case Keys.G:
+                case Keys.H:
+                case Keys.I:
+                case Keys.J:
+                case Keys.K:
+                case Keys.L:
+                case Keys.M:
+                case Keys.N:
+                case Keys.O:
+                case Keys.P:
+                case Keys.Q:
+                case Keys.R:
+                case Keys.S:
+                case Keys.T:
+                case Keys.U:
+                case Keys.W:
+                case Keys.X:
+                case Keys.Y:
+                case Keys.Z:
+                case Keys.LWin:
+                case Keys.RWin:
+                case Keys.Apps:
+                case Keys.Sleep:
+                case Keys.NumPad0:
+                case Keys.NumPad1:
+                case Keys.NumPad2:
+                case Keys.NumPad3:
+                case Keys.NumPad4:
+                case Keys.NumPad5:
+                case Keys.NumPad6:
+                case Keys.NumPad7:
+                case Keys.NumPad8:
+                case Keys.NumPad9:
+                case Keys.Multiply:
+                case Keys.Add:
+                case Keys.Separator:
+                case Keys.Subtract:
+                case Keys.Decimal:
+                case Keys.Divide:
+                case Keys.F1:
+                case Keys.F3:
+                case Keys.F4:
+                case Keys.F5:
+                case Keys.F6:
+                case Keys.F7:
+                case Keys.F8:
+                case Keys.F9:
+                case Keys.F10:
+                case Keys.F11:
+                case Keys.F12:
+                case Keys.F13:
+                case Keys.F14:
+                case Keys.F15:
+                case Keys.F16:
+                case Keys.F17:
+                case Keys.F18:
+                case Keys.F19:
+                case Keys.F20:
+                case Keys.F21:
+                case Keys.F22:
+                case Keys.F23:
+                case Keys.F24:
+                case Keys.NumLock:
+                case Keys.Scroll:
+                case Keys.LShiftKey:
+                case Keys.RShiftKey:
+                case Keys.LControlKey:
+                case Keys.RControlKey:
+                case Keys.LMenu:
+                case Keys.RMenu:
+                case Keys.BrowserBack:
+                case Keys.BrowserForward:
+                case Keys.BrowserRefresh:
+                case Keys.BrowserStop:
+                case Keys.BrowserSearch:
+                case Keys.BrowserFavorites:
+                case Keys.BrowserHome:
+                case Keys.VolumeMute:
+                case Keys.VolumeDown:
+                case Keys.VolumeUp:
+                case Keys.MediaNextTrack:
+                case Keys.MediaPreviousTrack:
+                case Keys.MediaStop:
+                case Keys.MediaPlayPause:
+                case Keys.LaunchMail:
+                case Keys.SelectMedia:
+                case Keys.LaunchApplication1:
+                case Keys.LaunchApplication2:
+                case Keys.OemSemicolon:
+                case Keys.Oemplus:
+                case Keys.Oemcomma:
+                case Keys.OemMinus:
+                case Keys.OemPeriod:
+                case Keys.OemQuestion:
+                case Keys.Oemtilde:
+                case Keys.OemOpenBrackets:
+                case Keys.OemPipe:
+                case Keys.OemCloseBrackets:
+                case Keys.OemQuotes:
+                case Keys.Oem8:
+                case Keys.OemBackslash:
+                case Keys.ProcessKey:
+                case Keys.Packet:
+                case Keys.Attn:
+                case Keys.Crsel:
+                case Keys.Exsel:
+                case Keys.EraseEof:
+                case Keys.Play:
+                case Keys.Zoom:
+                case Keys.NoName:
+                case Keys.Pa1:
+                case Keys.OemClear:
+                case Keys.Shift:
+                case Keys.Control:
+                case Keys.Alt:
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
             }
 
         }
@@ -951,7 +1121,7 @@ namespace VaultSync
         private void AddIgnoreClick()
         {
             DoIgnoreInsert("");
-       }
+        }
 
         private void DeleteIgnoreItems()
         {
@@ -1027,12 +1197,12 @@ namespace VaultSync
             try
             {
                 // Find the help file with the executable
-                string exe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
-                string path = Path.GetDirectoryName(exe).Replace('\\', '/');
+                var exe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+                var path = Path.GetDirectoryName(exe).Replace('\\', '/');
                 if (path[path.Length-1] != '/') {
                     path += "/";
                 }
-                string url = "file:///" + path + "Help/index.html";
+                var url = "file:///" + path + "Help/index.html";
 
                 System.Diagnostics.Process.Start(url);
             }
@@ -1112,7 +1282,7 @@ namespace VaultSync
 
         private void OnAutoSyncClick(object sender, EventArgs e)
         {
-            String check = "no";
+            var check = "no";
             if (!AutoSync.Checked)
             {
                 check = "yes";
@@ -1124,16 +1294,14 @@ namespace VaultSync
 
         private void MoveHostToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            ListViewItem item = listCache.GetItem(contentsList.SelectedIndices[0]); // Item under the mouse
-            FileDetail detail = (FileDetail)item.Tag;
+            var item = listCache.GetItem(contentsList.SelectedIndices[0]); // Item under the mouse
+            var detail = (FileDetail)item.Tag;
 
-            string moveMsg = string.Format(Strings.AskHostMove, detail.Host, System.Environment.MachineName);
-            DialogResult dialogResult = MessageBoxForm.Show(moveMsg, MessageBoxButtons.YesNo);
-            if (dialogResult == DialogResult.Yes)
-            {
-                directoryManager.MoveHost(detail.Host, System.Environment.MachineName);
-                RefreshContentView();
-            }
+            var moveMsg = string.Format(Strings.AskHostMove, detail.Host, Environment.MachineName);
+            var dialogResult = MessageBoxForm.Show(moveMsg, MessageBoxButtons.YesNo);
+            if (dialogResult != DialogResult.Yes) return;
+            directoryManager.MoveHost(detail.Host, Environment.MachineName);
+            RefreshContentView();
         }
 
         private void ViewType_SelectedIndexChanged(object sender, EventArgs e)
@@ -1157,6 +1325,81 @@ namespace VaultSync
         private void CurrentDirectory_Click(object sender, EventArgs e)
         {
 
+        }
+
+        private void ExportSettings_Click(object sender, EventArgs e)
+        {
+            if (directoryManager == null)
+            {
+                MessageBoxForm.Show("No vault is currently open.");
+                return;
+            }
+
+            var saveDialog = new SaveFileDialog
+            {
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                DefaultExt = "json",
+                FileName = "vault-settings.json"
+            };
+
+            if (saveDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    var json = directoryManager.Db.ExportSettings();
+                    System.IO.File.WriteAllText(saveDialog.FileName, json);
+                    MessageBoxForm.Show("Settings exported successfully.");
+                }
+                catch (Exception ex)
+                {
+                    MessageBoxForm.Show("Failed to export settings: " + ex.Message);
+                }
+            }
+        }
+
+        private void ImportSettings_Click(object sender, EventArgs e)
+        {
+            if (directoryManager == null)
+            {
+                MessageBoxForm.Show("No vault is currently open.");
+                return;
+            }
+
+            var openDialog = new OpenFileDialog
+            {
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                DefaultExt = "json"
+            };
+
+            if (openDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    var json = System.IO.File.ReadAllText(openDialog.FileName);
+
+                    var importForm = new ImportSettingsForm();
+                    if (importForm.ShowDialog() == DialogResult.OK)
+                    {
+                        if (directoryManager.Db.ImportSettings(json, importForm.ReplaceSettings, true))
+                        {
+                            MessageBoxForm.Show("Settings imported successfully.");
+                            // Refresh the UI to reflect new settings
+                            SetAutoSync();
+                            SetViewType();
+                            RereshIgnoreView();
+                            syncList.BeginUpdate();
+                            syncList.Items.Clear();
+                            directoryManager.LoadSyncNames(UpdateSyncList, null);
+                            syncList.EndUpdate();
+                            syncList.Sort();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBoxForm.Show("Failed to import settings: " + ex.Message);
+                }
+            }
         }
     }
 }

@@ -39,14 +39,16 @@ namespace VaultSync
         }
 
 
-        public static Icon ExtractFromPath(string path)
+        public static Icon ExtractFromPath(string path, bool largeIcon = false)
         {
             SHFILEINFO shinfo = new SHFILEINFO();
+
+            uint flags = SHGFI_ICON | (largeIcon ? SHGFI_LARGEICON : SHGFI_SMALLICON);
 
             SHGetFileInfo(
                 path,
                 0, ref shinfo, (uint)Marshal.SizeOf(shinfo),
-                SHGFI_ICON | SHGFI_SMALLICON);
+                flags);
 
             if (shinfo.hIcon != System.IntPtr.Zero)
             {
@@ -57,7 +59,7 @@ namespace VaultSync
             SHGetFileInfo(
                 path,
                 0, ref shinfo, (uint)Marshal.SizeOf(shinfo),
-                SHGFI_ICON | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES);
+                flags | SHGFI_USEFILEATTRIBUTES);
 
             if (shinfo.hIcon != System.IntPtr.Zero)
             {
@@ -88,11 +90,17 @@ namespace VaultSync
             // Check to see if the image collection contains an image for this key.
             if (!ImageCache.SmallThumbnail.Images.ContainsKey(key))
             {
-                // If not, add the image to the image list.
-                Icon iconForFile = ExtractFromPath(item.Name);
-                if (iconForFile != null)
+                // If not, add the image to both image lists.
+                Icon smallIcon = ExtractFromPath(item.Name, false);
+                if (smallIcon != null)
                 {
-                    ImageCache.SmallThumbnail.Images.Add(key, iconForFile);
+                    ImageCache.SmallThumbnail.Images.Add(key, smallIcon);
+                }
+
+                Icon largeIcon = ExtractFromPath(item.Name, true);
+                if (largeIcon != null)
+                {
+                    ImageCache.LargeThumbnail.Images.Add(key, largeIcon);
                 }
             }
             item.ImageIndex = ImageCache.SmallThumbnail.Images.IndexOfKey(key); // Can't use key for virtual lists

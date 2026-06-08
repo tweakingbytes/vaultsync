@@ -15,13 +15,37 @@
 // along with VaultSync.  If not, see<https://www.gnu.org/licenses/>.
 
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SQLite;
 using System.IO;
+using System.Text;
+using Newtonsoft.Json;
 
 
 namespace VaultSync
 {
+    // Model class for settings export/import
+    public class SettingsExport
+    {
+        public int Version { get; set; }
+        public string ExportedAt { get; set; }
+        public SettingsData Settings { get; set; }
+        public List<string> IgnorePatterns { get; set; }
+        public List<SyncPointExport> SyncPoints { get; set; }
+    }
+
+    public class SettingsData
+    {
+        public bool AutoSync { get; set; }
+        public int ViewType { get; set; }
+    }
+
+    public class SyncPointExport
+    {
+        public string Path { get; set; }
+        public int Type { get; set; }
+    }
 
     public class FileDetail
     {
@@ -49,7 +73,7 @@ namespace VaultSync
         public bool IsFolder { get => string.IsNullOrEmpty(EncryptedName); }
     }
 
-    // Handle potential nested tansactions
+    // Handle potential nested transactions
     public class NestedTransaction
     {
         private readonly SQLiteTransaction tran = null;
@@ -95,7 +119,7 @@ namespace VaultSync
         private readonly string connectionString;
         SQLiteConnection db; //Instance of SQLite
 
-        public bool DataChanged { get; set; } // Track database changes so the DB is not copied and re-encrypted unneccessarily
+        public bool DataChanged { get; set; } // Track database changes so the DB is not copied and re-encrypted unnecessarily
 
         public DataConnector(string dbPath)
         {
@@ -469,6 +493,27 @@ namespace VaultSync
             }
         }
 
+        // Version without own transaction - for use within existing transaction
+        public bool InsertIgnoreItemNoLock(string pattern)
+        {
+            try
+            {
+                var cmd = db.CreateCommand();
+                cmd.CommandText = "insert into ignore (pattern) values (:pattern)";
+                cmd.Parameters.AddWithValue("pattern", pattern);
+                cmd.ExecuteNonQuery();
+                return true;
+            }
+            catch (SQLiteException e)
+            {
+                if (e.ResultCode != SQLiteErrorCode.Constraint) // Ignore duplicate unique keys
+                {
+                    MessageBoxForm.Show(e.Message);
+                }
+                return false;
+            }
+        }
+
         // Peform an action on each item in the ignore list
         public void ListIgnoreItems(System.Action<string> action)
         {
@@ -578,6 +623,29 @@ namespace VaultSync
                     result = false;
                 }
                 return result;
+            }
+        }
+
+        // Version without own transaction - for use within existing transaction
+        public bool InsertSyncPointNoLock(string host, string path, SyncType type)
+        {
+            try
+            {
+                var cmd = db.CreateCommand();
+                cmd.CommandText = "insert into sync (host, path, type) values (:host, :path, :type)";
+                cmd.Parameters.AddWithValue("path", path);
+                cmd.Parameters.AddWithValue("host", host);
+                cmd.Parameters.AddWithValue("type", type == SyncType.Folder ? 0 : 1);
+                cmd.ExecuteNonQuery();
+                return true;
+            }
+            catch (SQLiteException e)
+            {
+                if (e.ResultCode != SQLiteErrorCode.Constraint) // Ignore duplicate unique keys
+                {
+                    MessageBoxForm.Show(e.Message);
+                }
+                return false;
             }
         }
 
@@ -914,6 +982,112 @@ namespace VaultSync
                 {
                     MessageBoxForm.Show(e.Message);
                 }
+            }
+        }
+
+        public string ExportSettings()
+        {
+            var ignorePatterns = new List<string>();
+            ListIgnoreItems(pattern => ignorePatterns.Add(pattern));
+
+            var syncPoints = new List<SyncPointExport>();
+            ListSyncPoints((host, path, type, job) =>
+            {
+                syncPoints.Add(new SyncPointExport
+                {
+                    Path = path,
+                    Type = type == SyncType.Folder ? 0 : 1
+                });
+            }, null);
+
+            var autoSync = GetParameter("auto-sync") == "yes";
+            var viewType = Int32.Parse(GetParameter("view-type") ?? "0");
+
+            var export = new SettingsExport
+            {
+                Version = 1,
+                ExportedAt = DateTime.UtcNow.ToString("o"),
+                Settings = new SettingsData
+                {
+                    AutoSync = autoSync,
+                    ViewType = viewType
+                },
+                IgnorePatterns = ignorePatterns,
+                SyncPoints = syncPoints
+            };
+
+            return JsonConvert.SerializeObject(export, Formatting.Indented);
+        }
+
+        public bool ImportSettings(string json, bool replace, bool importSyncPoints)
+        {
+            try
+            {
+                var import = JsonConvert.DeserializeObject<SettingsExport>(json);
+
+                if (import == null || import.Version != 1)
+                {
+                    MessageBoxForm.Show("Invalid or unsupported settings file version.");
+                    return false;
+                }
+
+                lock (db)
+                {
+                    NestedTransaction tran = NestedTransaction.Create(db);
+                    try
+                    {
+                        // Handle ignore patterns
+                        if (replace)
+                        {
+                            var cmd = db.CreateCommand();
+                            cmd.CommandText = "delete from ignore";
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        foreach (var pattern in import.IgnorePatterns)
+                        {
+                            InsertIgnoreItemNoLock(pattern);
+                        }
+
+                        // Handle sync points
+                        if (importSyncPoints)
+                        {
+                            if (replace)
+                            {
+                                var cmd = db.CreateCommand();
+                                cmd.CommandText = "delete from sync";
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            foreach (var sp in import.SyncPoints)
+                            {
+                                InsertSyncPointNoLock(Environment.MachineName, sp.Path, sp.Type == 0 ? SyncType.Folder : SyncType.File);
+                            }
+                        }
+
+                        // Handle settings
+                        if (replace)
+                        {
+                            UpdateParameter("auto-sync", import.Settings.AutoSync ? "yes" : "no");
+                            UpdateParameter("view-type", import.Settings.ViewType.ToString());
+                        }
+
+                        tran.Commit();
+                        DataChanged = true;
+                        return true;
+                    }
+                    catch (SQLiteException e)
+                    {
+                        MessageBoxForm.Show(e.Message);
+                        tran.Rollback();
+                        return false;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                MessageBoxForm.Show("Failed to import settings: " + e.Message);
+                return false;
             }
         }
     }

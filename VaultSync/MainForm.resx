@@ -582,13 +582,13 @@
     <value>
         iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
         YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAGwSURBVDhPY2AYNMB+/ksPu7kvzoBoMH/ey5kgPjK2nfvy
-        uN2cl7OdFryRRtFsM+ORh+WMx2dmPv3/H0SD+DaznxmD2P23//3vuwXBk2/+/pt98OML6+lPZsM1m068
-        7WEy6S5YMwyD+CBx82kPjUFsGM7e+flz7+Vff00m3TkON8Cg6+pM/c4rZ0C45cKv/zA2SByuiIGBwajn
+        uN2cl7OdFryRRtFsM+ORh+WMx2dmPv3/H0SD+DaznxmD2P23//3vuwXBk6///Jt58P0L6+lPZsM1m068
+        7WEy6S5YMwyD+CBx82kPjUFsGM7e/vlz78Uff00m3TkON8Cg6+pM/c4rZ0C45cKv/zA2SByuiIGBwajn
         ujFIvOHMT7AaZDkw0Kw/dabmxNf/IBpdDgZAcmWHPmFXo1B64Ezx7pf/QTS6HAyA5LI3P8GuRjpv55n0
-        TQ/+g2h0ORgAycWuuI1djUjK+jMRGx//B9H88auMkeWEktbOBImDsO+K+2A1IAwShyvijlx23H/Hq79S
-        fdc/80QvOwPDXFFLjflilnmA2GnHPv0P2ffhf/KRT/9BfJA43ACOoPmz9SdfeGG358tf/Z3f/+vu/P5f
-        Z8f3/+xBc8+whi4wZrev8ACxXQ7/AouB+DC9bAwMDKIMgsqWzJ59i5l8pp9g8p1xBhkzWxUvY2BgMGbS
-        CEgDi2mHxIL1QPQyMIN8AAoGBgYGSQYGBikCGKQGpBakB6R3gAEAjJkJeFHd5ksAAAAASUVORK5CYII=
+        TQ/+g2h0ORgAycWuuI1djUjK+jMRGx//B9H88auMkeWEktbOBImDsO+K+2A1IAwShyvijlh23HfHi79S
+        Pdc/80QvOwPDXFFLjflilnmA2GnHPv0P2ffhf/KRT/9BfJA43ACOoPmz9Sefe2G359Nf/Z3f/+vu/P5f
+        Z8f3/+xBc8+whi4wZrev8ACxXQ7/AouB+DC9bAwMDKIMgsqWzJ59i5l8pp1g8p1xBhkzWxUvY2BgMGbS
+        CEgDi2mHxIL1QPQyMIN8AAoGBgYGSQYGBikCGKQGpBakB6R3gAEAUowJXtt6JJkAAAAASUVORK5CYII=
 </value>
   </data>
   <data name="toolStripSyncButton.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
@@ -606,16 +606,16 @@
   <data name="toolExtract.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
-        YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAH4SURBVDhPjY/fS5NxGMXPdZdd2B/QVRTeBBFdSBJ041Vk
-        dWNFBlGjKyVosTKXbi7BWlrL1qZmzdQWDX9UwkpaI9Op66eVYoRpG+paa5pL3Ynniy72ki994cN54fmc
-        Ay+w8garcGSgCuX/g7irvczrt8LMOR+ZuK/PnI/iavvoq0QFf9xjeqZFF3HE1fYRvADLcqyVS9Hbuogj
-        rraPgBm2pWkPF6eadBFHXG0fvedRvRhpZmrCpYs44mr7eFKGmtSkm/Ofr+vyO9JEcbV99Jhg//XFyeRo
-        3Zqkvro53muiuI/PYmvWwKMzqJsfdzDx4fI/kduY38gx/2kup9MUP2ug0whH8tMVWjoCfNDrZfxtdRZy
-        G/aeUPlzYYHiZw34TuFG4n0NixqHFO09LZwNWzPILdR2TOVUPE7xVXFzZbg+1/o6lGfumtl37TkLrz6j
-        Y5IqPR0NnB40K+JvLrLPU6xyNBqltxQuNbDRGAjVTpCGd+TBV38p/UgW2LoZ7S9TfA9bGWw+rDL/ZZpt
-        JWhUAxtOPqzPMXSFNhmcsV3n2plvauX2IFW6PHZGXpgUsaEK+p0HVOZ2J3nLgLurv78OQE7tUXTGhy3c
-        UdKgcN+xc3agPIPcfJcKVIp7KA97VrpYD2DL8d24aSvC0217i78V7t85It9rIa50pPsH0S5QTe8N5FMA
-        AAAASUVORK5CYII=
+        YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAH5SURBVDhPjY/dS5NxHMXPdZdd2B/QRReFN0FERCRBN14J
+        VjdWZBA1ulKCFit16eYSrKVltjY1a6a2aPhSCavRGplOXe8vihGmbahrrWkudSe+P3Sxh3zoBx/OA9/P
+        OfAAK2+oGkcGq1HxP4i72su8ASvMnPOSiXv6zHkprraP/ipU8sddpmfadBFHXG0fwfOwLMfauRS9pYs4
+        4mr7CJhhW5p2c3GqRRdxxNX24S9HzWKklakJpy7iiKvt43EZalOTLs5/vqbL70gLxdX20WeC/dcXB5Oj
+        9WuS+uriuN9EcR+dxdasgYdnUD8/3sDEh0v/RG5jPiPHfKe5nE5T/KyBbiMakp8u09IV4H2/h/E3NVnI
+        bcRzQuXPhQWKnzXgPYXriXe1LGoeVnT2tXE2bM0gt1DHMZVT8TjFV8XNVeHGXOur0M7ynpl9V5+x8MpT
+        NkxSpburidNDZkX89QX2u4tVjkaj9JTCqQY2GgOhugnS8JY8+PIvpR/JfFsvowNliu9hK4Oth1XmvUiz
+        owTNamDDyQeNOYae0CaDI7bnXCfzTO3cHqRKp9vOyHOTIjZcSZ/jgMrc3iRvGnBn9ffXAcipO4ru+IiF
+        O0qaFK7bds4OVmSQm/divkpxD+1CwUoX6wFsOb4XN2xFeLKtoPhb4f7d7+V7LcSVjnT/AMpuUEWgbiAY
+        AAAAAElFTkSuQmCC
 </value>
   </data>
   <data name="toolExtract.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
@@ -659,16 +659,16 @@
   <data name="toolAddFolder.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
-        YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAHxSURBVDhPjZBdSFNxHIZfpCAkS704F90WEShb0l1Q4kXd
-        BEFBeGP2pVJdFkLKylzqNEszBbd0Q1O0pEUjiT5YCiKZzhRSkRSlMt2YrtOcH0vdG/8zHeysDh14eC/O
-        8/zgHGDzGSzHhYFyFP8Pwt3qIk+/CUYuOUj/c22WHBSuukdfKUr46xlD8+2aCEe46h69d1C24XvKdU+r
-        JsIRrrpHjxEV6942rs02ayIc4ap7dN9G5Zq7hcHvVk2EI1x1j/dFqAr+sHF52qzJb3czhavu8daAmpWv
-        DQxM1P2T4IyNU90GCvfNTRyKOvC6EHXLU/X0jz/4K+LdpLOAk84b3AiFKPyoA+mWXaNpL3U8/+4Y5ZHK
-        GAJfHnLIfkXZxdVVdhagPuqAZEvy5vjyqbencGHYFIN/rIqujjxlZ2WZjnw8CpeNyRZYk1ySOXH+jDeP
-        +vYDCtkv0ukdNEaQP99lX9tFZSc8Htqvwxo+UJvoypg7TTX6pv309BdF+DlsYm/LOWUzPobYcQ1N4QP3
-        Eyy4t9Mllcb7Ur8doc68T+Fs62G6Pxgi+D6V0NmQqazuVYCPr+LJ1ufHi18g3doh75lO4cGavVwYKI5B
-        Hiqjo/qEsrWX0Jl9FKc2WyQDSN19Mq5Hyt2+mJazba4iC11aXD6ORtGI9g9U5z+FxqrLVQAAAABJRU5E
-        rkJggg==
+        YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAHwSURBVDhPjY9dSFNxHIZfIkGkREV20W0RgrIV3QkpXtRN
+        EBiEN6mVItVlIaSszGnOjzJNwU3d0BQtadFIog9WgkimMwUrIkUpTTem6zSnudS98j/Twc7q0B8e3ovz
+        PD84wM4bq8aF0WqU/w/C3e3Cb8QIA1ftpO+JOqt2ClfZY/g2KvnrMYNLvaoIR7jKHkMVqNryPuKmu1sV
+        4QhX2WPQgJpNTw83FjpVEY5wlT0GbqFuw9XFwJxFFeEIV9njTRnqAz+sXJs1qfLH1UnhKnu80qPx97c2
+        +qea/0lg3sqZAT2F+/IGjkUceFGK5rWZFvq+NPwV8W3aUcJpx3VuBYMUfsSBTHP8p6PPtDz/+gSlj3VR
+        +L/e57jtsrwr6+vsL0FLxIFka6Kn0FtMnS2VyxPGKHyf6+nsK5J3QZJoL0ZrqGxPMsOS6Ew2JSyd9RRR
+        15sik/c0k54xQxhpspbDPRflnXK7absGS+hAU4Iza/EMleg6DtM9Uhbm54SRQ1358ma9D7LvKjpCB+7u
+        N+POPqemItab9v04taZDMrnd6XS904fxfqikoy1HXu1zPx9cwcPd348DoNHcjJUOzKbySONBLo+WRyGN
+        V9F+75S8TQXoz8tA9k6LJABp8af3DGoKYlZ0hXsXa87hrRqXTqJdNKLdBkuVP3hK10rPAAAAAElFTkSu
+        QmCC
 </value>
   </data>
   <data name="toolAddFolder.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
@@ -759,18 +759,18 @@
   <data name="AutoSync.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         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
-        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
+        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
 </value>
   </data>
   <data name="AutoSync.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
@@ -784,6 +784,50 @@
   </data>
   <data name="AutoSync.ToolTipText" xml:space="preserve">
     <value>Synchronise on Open</value>
+  </data>
+  <data name="toolStripExportSettings.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
+        YQUAAAAZdEVYdFNvZnR3YXJlAEFkb2JlIEltYWdlUmVhZHlxyWU8AAACQ0lEQVQ4T42TXUiTYRTHz213
+        FSh0s7rIiuhi4HU8o5ug6CIxbFDdmiSILVea2woNhJCoV5gYZelmSNjCamNtAzXFavNjNvzYJm7i0jb3
+        Pec+khPn1WcZNOuBH7y8nP+P85z3vMA0NtjhAtPYqv/BUaaxAlNb4Ai7BuIRX2xTsxjLo+vHJjpXN3By
+        JYWO5SQ6/AmRVyNepBqmsZaRgFN4YGpL7WxoE8eWojjsCaN1NojG6TV8N/EdBx0B7DLOYCCNSHVMbTn2
+        W6D6yKmbW8/guD/6V8kD3UgBmaKvV6boAwKYysy5ORfO4OflWFEJdULXoVqeA9Zs4ijnIxn8uhLfUyIK
+        mk1KngN218hpWohk0R5IFJU8Mkxhi34cy+sHVCeq9XDyuh6ANb3naNzRLE6sJopK7veOiYPcXyE8PFAh
+        sJJKAYA1DnJa3LEsTq4lC5IhdwgNDh92mV3Y1v8FNS8/ocMfEyUllcLj0kvCGWB33nLaPLEcTgdTBcnU
+        WhJdwTRSZ/7klhjczaEqQQvs9htOuyeeQ2coVZAMe0NosPuw0+TEVt0oNj61od0XFcMSufBMIhfOAlMO
+        cJ544zmcWd/4Q7J7Jg1asxg+frWjv+xKx3mJXACQXr4HrOE1ofUm8vgtvFFU0qobwhvtBjxdr39RXtMN
+        h8/d2v4fpFUq2qqexUQeXZH0npL5cIY2sYcy/OwDgFJZ3fMP/tQWkoQ6oevQTGiw9HVokLQnS4mfSLWU
+        2cnCQQA4Jb2o6JbVdo7+D1RLGcr+AgeAnmJ92J4pAAAAAElFTkSuQmCC
+</value>
+  </data>
+  <data name="toolStripExportSettings.Size" type="System.Drawing.Size, System.Drawing">
+    <value>24, 25</value>
+  </data>
+  <data name="toolStripExportSettings.Text" xml:space="preserve">
+    <value>Export Settings</value>
+  </data>
+  <data name="toolStripImportSettings.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
+        YQUAAAAZdEVYdFNvZnR3YXJlAEFkb2JlIEltYWdlUmVhZHlxyWU8AAACVElEQVQ4T42S3UuTYRjG79NO
+        A4VOrIM+IIL8D579Ax0EhnlQ0FEGhpA4nbqtiCSIDuwNFtqnnweWyFoz2xapiemmbbbUfZhN/Grfe93c
+        3Iwr7rfNGtrHAz94ebmui/u5npuE3kZ5zgi97fI/OCr0VhI6Cx0RF0k5yo+fXFmM5+D+loZrPYWZlSQc
+        y5twBGSFvlE/WCP01mMcUGD3Q+gsNXOhNMaXYhjxRWCdC8Ls3MDL6TUYHatoN89idQtgndBZjv8K0L4p
+        UDsfzmAiENs35Fb36C6qut4uVV0vMSS0wwWuzUcy+LAc/2MIT8LXYW3BRyere0i0DDHqhWgG900utPZN
+        YsAe2DdECWgZUuc9RCUVEh2+8JBEs7nJE93Gja5xrGwBktEJ8+zanhAulrWi2cweotJz0tWSCqmN0T8b
+        A2MPxPFF3kHPmBdvPcGiEH4d0WTSiyYTMXSoUjJwu7/DEyzJO+BOPq4nizrhJxYa402hMRJDZVWSuqxK
+        esRoOmxgpr7GlIDuUQ/e+UJFxbqDaYjGwduicZAYDqATl9pJNAzc9SWyqDcMKxPc6Z/Aa/ca7KsyplYS
+        uyGfQ2mwVjQMsIfodPVTEuoXzD1/IovW3hHUthnxfNKPmY1NTK/LRSFz4TRYm/cQlZ+/TqK+nzH45Rw+
+        RVKYDafgCiXhDCb3hPCysZY97FVOeaWWt6pzUc7BHd36a8hCJMOb2MmewjlARKWq2sevAsnv4BCehK/D
+        nfjiWXjj2/DGtsF7wuWylj15Lx0kolPlZ+ueqGoevP8fWMse9v4AXheY26ThxccAAAAASUVORK5CYII=
+</value>
+  </data>
+  <data name="toolStripImportSettings.Size" type="System.Drawing.Size, System.Drawing">
+    <value>24, 25</value>
+  </data>
+  <data name="toolStripImportSettings.Text" xml:space="preserve">
+    <value>Import Settings</value>
   </data>
   <data name="toolStripSeparator3.Size" type="System.Drawing.Size, System.Drawing">
     <value>6, 28</value>
@@ -814,16 +858,16 @@ Set how the list is displayed
   <data name="toolUpdate.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
-        YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAH5SURBVDhPtVK/S1thFD20HepQaeOSdlIoOHRoCx3UP0As
-        gosBly4xi0VIrJkCQtE4WFqwr0Nx8EcCpUOREuri4OCPggYTJTHyEn1JXtQkte9hQpvG8hW8cl9U4rNS
-        lx44vPvOPed+l/c+4H/AZntp6e9/3z08/MHH5Jo1s++vYKMkffan01lxeChI10u0tpYWkjTtv9IQp/Od
-        I5nMiqMjolPmcj8pGEyJ0dFPX4aGpnwul3R+o9bWF5aenjfdAwPjvrGxQKhQKFO5/OeM+/sl2t7WqVgs
-        E/disYwYGfno5xyamhwWr3fSH4mkRSZzQLFYlvL5H6Trv86oKBrJ8jfStMq7ppVocVEWdrvXga4uj2Np
-        SRY7O0VSlO+0uqrQ+rpKqZROqlqgeDxHoVDS0GU5T6p6YDxXVhLU2/t6Anb7oG9uLkwLC9EL5EFmjTk/
-        H6FA4Ovvjg6XE7W1LU9str4ZMz2et4lwOEU8nOvqXmdn33Rz8zNnXV3LrXN/oBrt7c9nTjfg2ty/FI2N
-        T90ccLtfJaLRXVpejhPXrHHP7L8ANvIXn50N0sbGHl8io2btips8eMgnbm7mqJqscc/svgT1xpCtLY2Y
-        lXD9P8PXAdwG0ADgEWBt45Ura1vbADwGcB8AX+Eb5jDjGoCbAO4AsAK4Z+Ldk3DNidfAMSVugHYXKrrq
-        AAAAAElFTkSuQmCC
+        YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAH3SURBVDhPtVKxSxtxGH3YDu1QaeOSdrJQcOhQCw7qHyAW
+        wcWAS5eYxSIkaqaAUGoclBbsdRCHVhMoHYqEUhcHhwQKsZgoiZFL9JJc1CTVO0xo01h+Bb/yXVTiWalL
+        Hzzuu/e99/0+7n7A/4DN9twyOjozMDHx3sfkmjWz769goyQF/NlsXhwdCdL1Cq2tZYUkLfivNMTpfONI
+        p/Pi+JjolIXCDwqHM2J6+uPn8fF5n8slnd+oq2vEMjj4amBs7K1vdvZTpFSqUrX6+4z7+xXa3tapXK4S
+        9xKJnJic/ODnHNrbHRavd84fi2VFLndIiUSeisXvpOs/z6goGsnyN9K02rumVSgYlIXd7nWgv9/jCIVk
+        sbNTJkU5oNVVhdbXVcpkdFLVEiWTBYpE0oYuy0VS1UPjubKSoqGhl+9gt7/wLS9HKRSKXyAPMmvMYDBG
+        gcCXX729LicaGzvbbLbhRTM9ntepaDRDPJzr+l5f3/BCR8dTZ1NT561zf6AePT3PFk834NrcvxQtLU/c
+        HHC7p1Lx+C6Fw0nimjXumf0XwEb+4ktLX2ljY48vkVGzdsVNHj7iEzc3C1RP1rhndl+CZmPI1pZGzFq4
+        +Z/hawBuA7gPoBWwdvPKtbWt3QAeA3gAgK/wdXOY0QDgBoA7AKwA7pl49yR888Rr4A/8O4BmSwJNVwAA
+        AABJRU5ErkJggg==
 </value>
   </data>
   <data name="toolUpdate.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
@@ -2595,6 +2639,18 @@ Set how the list is displayed
     <value>AutoSync</value>
   </data>
   <data name="&gt;&gt;AutoSync.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripButton, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripExportSettings.Name" xml:space="preserve">
+    <value>toolStripExportSettings</value>
+  </data>
+  <data name="&gt;&gt;toolStripExportSettings.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripButton, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripImportSettings.Name" xml:space="preserve">
+    <value>toolStripImportSettings</value>
+  </data>
+  <data name="&gt;&gt;toolStripImportSettings.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripButton, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;toolStripSeparator3.Name" xml:space="preserve">

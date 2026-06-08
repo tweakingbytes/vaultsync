@@ -10,20 +10,49 @@
     <h1>Contents</h1>
     <ul>
         <li><a href="#install">Installing</a></li>
+        <li><a href="#toolbar">Toolbar</a></li>
         <li><a href="#tabs">Tabs and lists</a></li>
         <li><a href="#create">Create a new Vault</a></li>
         <li><a href="#add-sync">Add Synchronisation files and folders</a></li>
+        <li><a href="#filter">Filtering Sub-Folders</a></li>
         <li><a href="#add-ignore">Add Ignore patterns</a></li>
         <li><a href="#navigate">Navigate Files</a></li>
+        <li><a href="#list-type">List Display Type</a></li>
         <li><a href="#extract">Extract Files and Folders</a></li>
         <li><a href="#pwd-change">Change the Password</a></li>
+        <li><a href="#settings">Export and Import Settings</a></li>
+        <li><a href="#cleanup">Cleanup Vault</a></li>
         <li><a href="#delete">Delete List Items</a></li>
         <li><a href="#progress">Progress Bars</a></li>
         <li><a href="#motivation">What does SecureVault do?</a></li>
     </ul>
 
     <h2 id="install">Installing</h2>
-    VaultSync installs an external drive without an installation on the computer. Just unzip the files on the flash using the self extracting program <b>install.exe</b>.
+    <p>VaultSync installs on an external drive without an installation on the computer. Just run the self extracting program <b>install.exe</b>. 
+        The installer looks for a removable drive and sets that as the default location for the installation if it is found. If it doesn't find a removable drive then it sets the default as 'C:/VaultSync' in anticipation of it being changed to something else. 
+    When it asks for the location you can just type in a drive letter, e.g. 'd' and the install will generate the correct root path for the installation. However, you can install it wherever you want.
+    The installer prompts you if the drive you selected appears to not be a removable drive. Generally, the vault goes on a removalble drive but it doesn't have to.</p>
+    <p>Once the program is installed you run it directly off the drive by clicking <B>VaultSync.exe</b></p>
+<h1>Vault Sync</h1>
+    <p>VaultSync keeps synchronised data backups from one or more computers in an encrypted vault that is locked with a password.
+    It is optimised to operate on a flash or external drive with minimal installation but it can also work on a hosted storage system like Dropbox, One Drive or Google Drive.</p>
+    
+    <h2 id="toolbar">Toolbar</h2>
+    The toolbar provides quick access to common operations. The buttons available depend on the selected tab and the items in the list.
+    <br />
+    <p>Toolbar buttons include:</p>
+    <ul>
+        <li><img src="images/add_file.png" class="btn-image" /> Add a file or ignore pattern to the list</li>
+        <li><img src="images/add_folder.png" class="btn-image" /> Add a folder to the synchronisation list</li>
+        <li><img src="images/sync.png" class="btn-image" /> Synchronise files with the vault</li>
+        <li><img src="images/extract.png" class="btn-image" /> Extract selected files from the vault</li>
+        <li><img src="images/delete.png" class="btn-image" /> Delete selected items from the list</li>
+        <li><img src="images/Key.ico" class="btn-image" /> Change the vault password</li>
+        <li><img src="images/cleanup.png" class="btn-image" /> Clean up the vault (remove ignored and orphaned files)</li>
+        <li><img src="images/auto-sync.png" class="btn-image" /> Enable or disable automatic synchronisation</li>
+        <li><img src="images/application-export.png" class="btn-image" /> Export settings to a file</li>
+        <li><img src="images/application-import.png" class="btn-image" /> Import settings from a file</li>
+    </ul>
 
     <h2 id="tabs">Tabs and Lists</h2>
     Information is stored in three lists and each is on a tab.
@@ -52,6 +81,9 @@
         dialog to obtain a password for the new vault. Answering 'No' will terminate the program.
     </p>
     <p>The process of creating a new password is the same as the <a href="#pwd-change">Change the Password</a> process.</p>
+    <p>If a vault already exists then the program asks for the password and opens it. The file index needs to be decrypted and prepared for access and this takes a little time, so be patient while it does it.
+        There is also a small delay between pressing the close button and the program actualy closing. In this time the program is encrypting the updated index and writing it back to the vault and making a backup. 
+        If the index is large then this lakes a short while to complete, depending on the write speed of the device used for the vault.</p>
 
     <h2 id="add-sync">Add Synchronisation Files and Folders</h2>
     <p>
@@ -75,7 +107,20 @@
         Once there are some files to synchronise, the synchronisation tool bar button <img src="images/sync.png" class="btn-image" /> is enabled.
     </p>
 
+    <h3 id="filter">Filtering Sub-Folders</h3>
+    <div>
+        When adding a folder, you can exclude specific sub-folders from synchronisation by checking them in the list. This is useful when a folder contains
+        sub-folders you don't want to back up, such as hidden system folders or application cache directories. This typically happens when the selected folder is a home directory.
+        You can use the usual control and shift clicks to select the subfolders to ignore.
+        <br />
+        <img src="images/subfolder-filter.png" />
+    </div>
+    <p>The 'Select All' and 'Deseclect All' buttons work as you expect. The 'Skip' button closes the dialog and skips adding any additional filters. 
+        The 'Add to Ignore' button automatically generates the ignore patterns for each of the selected sub-folder.</p>
+    <p>See <a href="#add-ignore">Add Ignore patterns</a> for more information on how to add file name patterns to your ignore list.</p>
+
     <h2 id="add-ignore">Add Ignore patterns</h2>
+    Ignore patterns can be added when the selected tab is 'Ignore'.
     <h3>Add with the tool bar</h3>
     Use the tool bar add item button <img src="images/add_file.png" class="btn-image" /> to add an ignore pattern.
     <p>
@@ -102,11 +147,22 @@
     The file tab enables tool bar buttons for navigation. Navigating down folders is acheived by double cliking the folder, in the same way as Windows Explorer. Two other navigation buttons are
     available on the tool bar.
     <div>
-        <img src="images/up.png" class="btn-image" /> Moves the folder view back to the top level folder, e.g. C:. The button is disabled when the list is already displaying the top folder.
+        <img src="images/up.png" class="btn-image" /> Moves the folder view back one folder toward the top folder. The button is disabled when the list is already displaying the top folder.
     </div>
     <div>
-        <img src="images/left.png" class="btn-image" /> Moves the folder view back one folder toward the top folder. The button is disabled when the list is already displaying the top folder.
+        <img src="images/left.png" class="btn-image" /> Moves the folder view back to the top level folder, e.g. C:. The button is disabled when the list is already displaying the top folder.
     </div>
+
+    <h3 id="list-type">List Display Type</h3>
+    <img src="images/list-type.png" />
+    <p>
+        The list display type dropdown controls how files and folders are displayed in the list views. Choose from:
+    </p>
+    <ul>
+        <li><b>Large Icons:</b> Displays items with large icon thumbnails</li>
+        <li><b>Small Icons:</b> Displays items with small icons in a compact view</li>
+        <li><b>Details:</b> Displays items in a table format with columns for name, size, date, and other information. Click column headers to sort.</li>
+    </ul>
 
     <h2 id="extract">Extract Files and Folders</h2>
     <p>
@@ -129,7 +185,7 @@
 
     <h2 id="pwd-change"> Change the Password </h2>
     <div>
-        Request a password change by pressing the key <img src="images/key.ico" class="btn-image" /> on the tool bar.
+        Request a password change by pressing the key <img src="images/Key.ico" class="btn-image" /> on the tool bar.
     </div>
     <p>
         The password dialog requests a password and a repeat of it. The repeat must match the first password to enable to 'OK' button and remove the colored highlight in the repeat background.
@@ -144,6 +200,38 @@
         qwerty, reduces the number of bits. A passphrase is more secure and easier to remember than a password.
     </p>
     <br />
+
+    <h2 id="settings">Export and Import Settings</h2>
+    <p>Settings such as ignore patterns, sync points, and preferences can be exported to a JSON file and imported into another vault or the same vault on a different device.</p>
+
+    <h3>Export Settings</h3>
+    <p>Use the <img src="images/application-export.png" class="btn-image" /> Export button on the toolbar to save current settings to a JSON file. The exported file includes:
+    <ul>
+        <li>Ignore patterns</li>
+        <li>Sync points (files and folders being tracked)</li>
+        <li>Auto-sync preference</li>
+        <li>View type preference</li>
+    </ul>
+
+    <h3>Import Settings</h3>
+    <p>Use the <img src="images/application-import.png" class="btn-image" /> Import button on the toolbar to load settings from a JSON file. When importing, you can choose:</p>
+    <ul>
+        <li><b>Replace:</b> Clear existing settings and use the imported ones</li>
+        <li><b>Merge:</b> Keep existing settings and add new ones (no duplicates)</li>
+    </ul>
+
+    <h2 id="cleanup">Cleanup Vault</h2>
+    <div>
+        <img src="images/cleanup.png" class="btn-image" /> The cleanup button removes unnecessary files from the vault.
+    </div>
+    <p>Cleanup is performed in two stages:</p>
+    <ol>
+        <li><b>Stage 1 - Remove ignored files:</b> Files that match an ignore pattern are removed from the vault. This keeps the vault
+            clean by eliminating files you no longer want to store (such as temporary files, thumbnails, or other unwanted items).</li>
+        <li><b>Stage 2 - Remove orphaned files:</b> Files in the vault that are no longer in their original source location are deleted.
+            This removes traces of files that have been moved or deleted from their original paths.</li>
+    </ol>
+    <p>Use cleanup periodically to maintain a tidy vault with only the files you currently need.</p>
 
     <h2 id="delete"> Delete List Items </h2>
     There are three ways to delete selected items from the lists.

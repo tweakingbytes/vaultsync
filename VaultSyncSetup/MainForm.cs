@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Management;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -235,7 +236,7 @@ namespace Setup
             Invoke(new Action(() =>
             {
                 currentFileLabel.Text = $"Extracting: {fileName}";
-                var percent = totalArchiveEntries > 0 ? (int)((extractedArchiveCount * 100) / totalArchiveEntries) : 0;
+                var percent = totalArchiveEntries > 0 ? (extractedArchiveCount * 100) / totalArchiveEntries : 0;
                 progressBar.Value = Math.Min(percent, 100);
                 progressPercentLabel.Text = percent + @"%";
             }));
@@ -473,7 +474,11 @@ namespace Setup
         private void SetupForm_Load(object sender, EventArgs e)
         {
             // Set default install location
-            // Install on the first removable drive found
+            // Priority: 1. Removable drives (USB flash, SD cards)
+            //           2. External drives (USB external hard drives like Backup Plus)
+            //           3. Fallback to C: if nothing suitable
+
+            // First, try removable drives
             foreach (var drive in DriveInfo.GetDrives())
             {
                 if (!drive.IsReady || drive.DriveType != DriveType.Removable) continue;
@@ -481,9 +486,55 @@ namespace Setup
                 return;
             }
 
-            // If no removable drives are found then install on the first drive and set the warning that it isn't removable
+            // If no removable drives, try external USB drives (Fixed drives that are actually external)
+            foreach (var drive in DriveInfo.GetDrives())
+            {
+                if (!drive.IsReady || drive.DriveType != DriveType.Fixed) continue;
+                // Skip C: as it's the system drive, not an external drive
+                if (drive.Name == @"C:\") continue;
+                if (IsExternalDrive(drive.Name))
+                {
+                    installLocationTextBox.Text = drive.Name;
+                    return;
+                }
+            }
+
+            // Fallback: install on C: with warning
             installLocationTextBox.Text = @"C:\VaultSync\";
             nonRemovableWarningLabel.Visible = true;
+        }
+
+        private static bool IsExternalDrive(string driveName)
+        {
+            try
+            {
+                // Get the drive letter without trailing backslash
+                var driveLetter = driveName.TrimEnd('\\');
+
+                // Query WMI to check if this is an external/removable drive
+                var query = $"SELECT * FROM Win32_LogicalDisk WHERE DeviceID = '{driveLetter}'";
+                using (var searcher = new System.Management.ManagementObjectSearcher(query))
+                {
+                    foreach (var o in searcher.Get())
+                    {
+                        var disk = (ManagementObject)o;
+                        // MediaType 12 (Removable Media) indicates external USB drive
+                        // This is how Windows classifies drives like Backup Plus
+                        var mediaTypeObj = disk["MediaType"];
+                        if (mediaTypeObj == null) continue;
+                        var mediaType = Convert.ToUInt32(mediaTypeObj);
+                        if (mediaType == 12)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // If WMI fails, assume not external
+            }
+            return false;
         }
 
         private void InstallLocation_TextChanged(object sender, EventArgs e)

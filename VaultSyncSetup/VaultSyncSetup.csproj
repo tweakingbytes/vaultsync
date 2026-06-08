@@ -110,12 +110,23 @@
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </COMReference>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VaultSync\VaultSync.csproj">
+      <Project>{E1555909-C0A1-49AC-9CA6-8B9EFD055015}</Project>
+      <Name>VaultSync</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="4.6.0" />
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <PackageReference Include="System.Text.Json" Version="4.6.0" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>$(SolutionDir)makesetup\bin\$(ConfigurationName)\makesetup $(SolutionDir)VaultSync\bin\$(ConfigurationName)\archive.zip $(TargetPath)
-if not exist  $(SolutionDir)\forge mkdir  $(SolutionDir)\forge
-copy  $(SolutionDir)VaultSync\README.md  $(SolutionDir)\forge
-copy  $(TargetPath)  $(SolutionDir)\forge
+    <PostBuildEvent>$(ProjectDir)..\makesetup\bin\$(ConfigurationName)\makesetup $(ProjectDir)..\VaultSync\bin\$(ConfigurationName)\archive.zip $(TargetPath)
+if not exist  $(ProjectDir)..\forge mkdir  $(ProjectDir)..\forge
+copy  $(ProjectDir)..\VaultSync\README.md  $(ProjectDir)..\forge
+copy  $(TargetPath)  $(ProjectDir)..\forge
 </PostBuildEvent>
   </PropertyGroup>
 </Project>

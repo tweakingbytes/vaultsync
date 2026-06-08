@@ -38,7 +38,7 @@ namespace VaultSync
         private RijndaelManaged encryptionKey;
         private IgnorePatternMatcher ignoreMatcher;
 
-        enum ApplyState { Ask, YesAll, Yes, No, NoAll, Cancel };
+        private enum ApplyState { Ask, YesAll, Yes, No, NoAll, Cancel };
         private ApplyState applyState;
         private string validationStartPoint;
         private bool fastForwardValidation;
@@ -232,7 +232,6 @@ namespace VaultSync
             {
                 encryptDone.WaitOne();
             }
-            ValidateEncryption();
         }
 
         public long CountSyncFiles()
@@ -362,8 +361,8 @@ namespace VaultSync
                 fd = new FileDetail(path, Guid.NewGuid().ToString(), fi.Length, fi.CreationTimeUtc.ToFileTimeUtc(), fi.LastWriteTimeUtc.ToFileTimeUtc(), Db.FindOrCreatParent(path), Environment.MachineName);
                 try
                 {
-                    Db.InsertFileDetail(fd);
                     EncryptFile(path, fd.EncryptedName);
+                    if (!Abort) Db.InsertFileDetail(fd);
                 }
                 catch (Exception e)
                 {
@@ -382,8 +381,8 @@ namespace VaultSync
                     fd.Size = fi.Length;
                     fd.ModDate = fi.LastWriteTimeUtc.ToFileTimeUtc();
 
-                    Db.UpdateFileDetail(fd);
                     EncryptFile(path, fd.EncryptedName);
+                    if (!Abort) Db.UpdateFileDetail(fd);
                 }
                 catch (Exception e)
                 {
@@ -481,7 +480,7 @@ namespace VaultSync
                 return; // Skip control files. Data files have no extension.
             }
 
-            string encryptedName = Path.GetFileName(path);
+            var encryptedName = Path.GetFileName(path);
 
             if (fastForwardValidation && !validationStartPoint.Equals(encryptedName))
             {
@@ -500,11 +499,7 @@ namespace VaultSync
 
         public void ValidateIndex()
         {
-            validationStartPoint = Db.GetParameter(ValidationParam);
-            if (validationStartPoint == null)
-            {
-                validationStartPoint = "";
-            }
+            validationStartPoint = Db.GetParameter(ValidationParam) ?? "";
             fastForwardValidation = !string.IsNullOrEmpty(validationStartPoint);
 
             EnumerateDirectory(true, vaultLocation, ValidationAction);
@@ -528,17 +523,16 @@ namespace VaultSync
             if (Abort) return;
             if (detail.IsFolder) return;
 
-            string encPath = GenerateEncryptedFilePath(detail.EncryptedName);
-            if (!File.Exists(encPath))
-            {
-                // Missing encrypted file indicates a problem - report it
-                MessageBoxForm.Show(string.Format("Missing encrypted file for: {0}\r\nEncrypted path: {1}", detail.Path, encPath));
-                Abort = true;
-            }
+            var encPath = GenerateEncryptedFilePath(detail.EncryptedName);
+            if (File.Exists(encPath)) return;
+            
+            // Missing encrypted file indicates a problem - report it
+            MessageBoxForm.Show($"Missing encrypted file for: {detail.Path}\r\nEncrypted path: {encPath}");
+            Abort = true;
         }
 
         // Count files for stage 1 cleanup (matching ignore patterns)
-        public Int64 CountCleanupStage1Files()
+        public long CountCleanupStage1Files()
         {
             SetupIgnoreMatcher();
             Counter = 0;

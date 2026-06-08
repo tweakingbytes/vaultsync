@@ -29,6 +29,8 @@ namespace VaultSync
             SmallThumbnail.ColorDepth = ColorDepth.Depth32Bit;
             LargeThumbnail.ColorDepth = ColorDepth.Depth32Bit;
 
+            // LargeThumbnail needs an explicit size for large icon view
+            LargeThumbnail.ImageSize = new System.Drawing.Size(32, 32);
         }
     }
 }

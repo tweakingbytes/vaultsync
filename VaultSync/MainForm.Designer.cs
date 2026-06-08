@@ -84,6 +84,8 @@ namespace VaultSync
             this.toolStripChangePwd = new System.Windows.Forms.ToolStripButton();
             this.toolCleanup = new System.Windows.Forms.ToolStripButton();
             this.AutoSync = new System.Windows.Forms.ToolStripButton();
+            this.toolStripExportSettings = new System.Windows.Forms.ToolStripButton();
+            this.toolStripImportSettings = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             this.ViewType = new System.Windows.Forms.ToolStripComboBox();
             this.toolUpdate = new System.Windows.Forms.ToolStripButton();
@@ -282,7 +284,7 @@ namespace VaultSync
             // navigationStrip
             // 
             this.navigationStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
-            this.navigationStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.toolStripUpLevel, this.toolStripUp, this.toolStripSyncButton, this.toolExtract, this.toolStripSeparator1, this.toolAddItem, this.toolAddFolder, this.toolDelete, this.toolStripSeparator2, this.toolStripChangePwd, this.toolCleanup, this.AutoSync, this.toolStripSeparator3, this.ViewType, this.toolUpdate, this.toolHelp });
+            this.navigationStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.toolStripUpLevel, this.toolStripUp, this.toolStripSyncButton, this.toolExtract, this.toolStripSeparator1, this.toolAddItem, this.toolAddFolder, this.toolDelete, this.toolStripSeparator2, this.toolStripChangePwd, this.toolCleanup, this.AutoSync, this.toolStripExportSettings, this.toolStripImportSettings, this.toolStripSeparator3, this.ViewType, this.toolUpdate, this.toolHelp });
             resources.ApplyResources(this.navigationStrip, "navigationStrip");
             this.navigationStrip.Name = "navigationStrip";
             // 
@@ -365,6 +367,20 @@ namespace VaultSync
             resources.ApplyResources(this.AutoSync, "AutoSync");
             this.AutoSync.Name = "AutoSync";
             this.AutoSync.Click += new System.EventHandler(this.OnAutoSyncClick);
+            // 
+            // toolStripExportSettings
+            // 
+            this.toolStripExportSettings.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            resources.ApplyResources(this.toolStripExportSettings, "toolStripExportSettings");
+            this.toolStripExportSettings.Name = "toolStripExportSettings";
+            this.toolStripExportSettings.Click += new System.EventHandler(this.ExportSettings_Click);
+            // 
+            // toolStripImportSettings
+            // 
+            this.toolStripImportSettings.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            resources.ApplyResources(this.toolStripImportSettings, "toolStripImportSettings");
+            this.toolStripImportSettings.Name = "toolStripImportSettings";
+            this.toolStripImportSettings.Click += new System.EventHandler(this.ImportSettings_Click);
             // 
             // toolStripSeparator3
             // 
@@ -478,6 +494,8 @@ namespace VaultSync
         private System.Windows.Forms.Label CurrentDirectory;
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Panel panel2;
+        private System.Windows.Forms.ToolStripButton toolStripExportSettings;
+        private System.Windows.Forms.ToolStripButton toolStripImportSettings;
     }
 }
 
