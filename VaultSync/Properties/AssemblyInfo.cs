@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("TweakingBytes")]
 [assembly: AssemblyProduct("VaultSync")]
-[assembly: AssemblyCopyright("Copyright ©  2019-2023 TweakingBytes")]
+[assembly: AssemblyCopyright("Copyright ©  2019-2026 TweakingBytes")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

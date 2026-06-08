@@ -17,9 +17,17 @@ Run **VaultSync** to create a new vault in the same location as the installation
 Add files and folders to the synchronize list and then run the sync.
 
 ## Release Notes
+### Version 1.14
+
+* Added settings export/import feature (JSON format)
+* Fixed large icon view mode to display proper 32x32 icons
+* Improved installer to detect external drives (Backup Plus)
+
 ### Version 1.13
 
-* Added image preview
+* Fixed missing file issue during synchronization
+* Fixed autosync button not enabled on new repository
+
 ### Version 1.12
 
 * Added a 'Move Computer' context menu to move items in the vault to a new computer
